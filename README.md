@@ -22,14 +22,17 @@
 -->
 
 # Syncplay
+
 ![GitHub Actions build status](https://github.com/Syncplay/syncplay/workflows/Build/badge.svg)
 
 Solution to synchronize video playback across multiple instances of mpv, VLC, MPC-HC, MPC-BE and mplayer2 over the Internet.
 
 ## Official website
+
 https://syncplay.pl
 
 ## Download
+
 https://syncplay.pl/download/
 
 ## What does it do
@@ -47,7 +50,8 @@ Syncplay is not a file sharing service.
 This project, the Syncplay released binaries, and all the files included in this repository unless stated otherwise in the header of the file, are licensed under the [Apache License, version 2.0](https://www.apache.org/licenses/LICENSE-2.0.html). A copy of this license is included in the LICENSE file of this repository. Licenses and attribution notices for third-party media are set out in [third-party-notices.txt](syncplay/resources/third-party-notices.txt).
 
 ## Authors
-* *Initial concept and core internals developer* - Uriziel.
-* *GUI design and current lead developer* - Et0h.
-* *Original SyncPlay code* - Tomasz Kowalczyk (Fluxid), who developed SyncPlay at https://github.com/fluxid/syncplay
-* *Other contributors* - See http://syncplay.pl/about/development/
+
+- _Initial concept and core internals developer_ - Uriziel.
+- _GUI design and current lead developer_ - Et0h.
+- _Original SyncPlay code_ - Tomasz Kowalczyk (Fluxid), who developed SyncPlay at https://github.com/fluxid/syncplay
+- _Other contributors_ - See http://syncplay.pl/about/development/

@@ -6,7 +6,7 @@
 
 ### MPVError
 
-``` python
+```python
 class MPVError(Exception):
  |  MPVError(**args, ****kwargs)
 ```
@@ -17,7 +17,7 @@ An error originating from MPV or due to a problem with MPV.
 
 ### WindowsSocket
 
-``` python
+```python
 class WindowsSocket(threading.Thread)
 ```
 
@@ -30,7 +30,7 @@ function will be called for each inbound message.
 
 #### \_\_init\_\_
 
-``` python
+```python
  | __init__(ipc_socket, callback=None, quit_callback=None)
 ```
 
@@ -43,7 +43,7 @@ Create the wrapper.
 
 #### stop
 
-``` python
+```python
  | stop()
 ```
 
@@ -53,7 +53,7 @@ Terminate the thread.
 
 #### send
 
-``` python
+```python
  | send(data)
 ```
 
@@ -63,7 +63,7 @@ Send **data** to the pipe, encoded as JSON.
 
 #### run
 
-``` python
+```python
  | run()
 ```
 
@@ -73,7 +73,7 @@ Process pipe events. Do not run this directly. Use **start**.
 
 ### UnixSocket
 
-``` python
+```python
 class UnixSocket(threading.Thread)
 ```
 
@@ -86,7 +86,7 @@ function will be called for each inbound message.
 
 #### \_\_init\_\_
 
-``` python
+```python
  | __init__(ipc_socket, callback=None, quit_callback=None)
 ```
 
@@ -99,7 +99,7 @@ Create the wrapper.
 
 #### stop
 
-``` python
+```python
  | stop()
 ```
 
@@ -109,7 +109,7 @@ Terminate the thread.
 
 #### send
 
-``` python
+```python
  | send(data)
 ```
 
@@ -119,7 +119,7 @@ Send **data** to the socket, encoded as JSON.
 
 #### run
 
-``` python
+```python
  | run()
 ```
 
@@ -129,7 +129,7 @@ Process socket events. Do not run this directly. Use **start**.
 
 ### MPVProcess
 
-``` python
+```python
 class MPVProcess()
 ```
 
@@ -139,7 +139,7 @@ Manages an MPV process, ensuring the socket or pipe is available. (Internal)
 
 #### \_\_init\_\_
 
-``` python
+```python
  | __init__(ipc_socket, mpv_location=None, ****kwargs)
 ```
 
@@ -154,7 +154,7 @@ All other arguments are forwarded to MPV as command-line arguments.
 
 #### stop
 
-``` python
+```python
  | stop()
 ```
 
@@ -164,7 +164,7 @@ Terminate the process.
 
 ### MPVInter
 
-``` python
+```python
 class MPVInter()
 ```
 
@@ -174,7 +174,7 @@ Low-level interface to MPV. Does NOT manage an mpv process. (Internal)
 
 #### \_\_init\_\_
 
-``` python
+```python
  | __init__(ipc_socket, callback=None, quit_callback=None)
 ```
 
@@ -187,7 +187,7 @@ Create the wrapper.
 
 #### stop
 
-``` python
+```python
  | stop()
 ```
 
@@ -197,7 +197,7 @@ Terminate the underlying connection.
 
 #### event\_callback
 
-``` python
+```python
  | event_callback(data)
 ```
 
@@ -207,7 +207,7 @@ Internal callback for recieving events from MPV.
 
 #### command
 
-``` python
+```python
  | command(command, **args)
 ```
 
@@ -222,7 +222,7 @@ Throws TimeoutError if timeout of 120 seconds is reached.
 
 ### EventHandler
 
-``` python
+```python
 class EventHandler(threading.Thread)
 ```
 
@@ -232,7 +232,7 @@ Event handling thread. (Internal)
 
 #### \_\_init\_\_
 
-``` python
+```python
  | __init__()
 ```
 
@@ -242,7 +242,7 @@ Create an instance of the thread.
 
 #### put\_task
 
-``` python
+```python
  | put_task(func, **args)
 ```
 
@@ -256,7 +256,7 @@ All further arguments are forwarded to **func**.
 
 #### stop
 
-``` python
+```python
  | stop()
 ```
 
@@ -266,7 +266,7 @@ Terminate the thread.
 
 #### run
 
-``` python
+```python
  | run()
 ```
 
@@ -276,7 +276,7 @@ Process socket events. Do not run this directly. Use **start**.
 
 ### MPV
 
-``` python
+```python
 class MPV()
 ```
 
@@ -292,7 +292,7 @@ list is used. Not all commands may actually work when this fallback is used.
 
 #### \_\_init\_\_
 
-``` python
+```python
  | __init__(start_mpv=True, ipc_socket=None, mpv_location=None, log_handler=None, loglevel=None, quit_callback=None, ****kwargs)
 ```
 
@@ -310,7 +310,7 @@ All other arguments are forwarded to MPV as command-line arguments if **start\_m
 
 #### bind\_event
 
-``` python
+```python
  | bind_event(name, callback)
 ```
 
@@ -323,7 +323,7 @@ Bind a callback to an MPV event.
 
 #### on\_event
 
-``` python
+```python
  | on_event(name)
 ```
 
@@ -337,7 +337,7 @@ pass
 
 #### event\_callback
 
-``` python
+```python
  | event_callback(name)
 ```
 
@@ -347,7 +347,7 @@ An alias for on\_event to maintain compatibility with python-mpv.
 
 #### on\_key\_press
 
-``` python
+```python
  | on_key_press(name)
 ```
 
@@ -361,7 +361,7 @@ pass
 
 #### bind\_key\_press
 
-``` python
+```python
  | bind_key_press(name, callback)
 ```
 
@@ -374,7 +374,7 @@ Bind a callback to an MPV keypress event.
 
 #### bind\_property\_observer
 
-``` python
+```python
  | bind_property_observer(name, callback)
 ```
 
@@ -389,7 +389,7 @@ Returns a unique observer ID needed to destroy the observer.
 
 #### unbind\_property\_observer
 
-``` python
+```python
  | unbind_property_observer(observer_id)
 ```
 
@@ -401,7 +401,7 @@ Remove callback to an MPV property change.
 
 #### property\_observer
 
-``` python
+```python
  | property_observer(name)
 ```
 
@@ -415,7 +415,7 @@ pass
 
 #### wait\_for\_property
 
-``` python
+```python
  | wait_for_property(name)
 ```
 
@@ -427,7 +427,7 @@ Waits for the value of a property to change.
 
 #### play
 
-``` python
+```python
  | play(url)
 ```
 
@@ -437,7 +437,7 @@ Play the specified URL. An alias to loadfile().
 
 #### terminate
 
-``` python
+```python
  | terminate()
 ```
 
@@ -447,7 +447,7 @@ Terminate the connection to MPV and process (if **start\_mpv** is used).
 
 #### command
 
-``` python
+```python
  | command(command, **args)
 ```
 
