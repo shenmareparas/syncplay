@@ -44,6 +44,20 @@ if isMacOS() and IsPySide:
     from Cocoa import NSString, NSUTF8StringEncoding
 lastCheckedForUpdates = None
 from syncplay.vendor import darkdetect
+from syncplay.ui.macos_glass import (
+    apply_window_glass,
+    get_macos_glass_stylesheet,
+    get_sf_symbol_icon,
+    prepare_glass_window,
+)
+
+
+def _mac_or_pixmap_icon(symbol_name, fallback_png, is_dark):
+    if isMacOS():
+        sym = get_sf_symbol_icon(symbol_name, bool(is_dark))
+        if sym is not None:
+            return sym
+    return QtGui.QPixmap(resourcespath + fallback_png)
 if isMacOS() or isWindows():
     isDarkMode = darkdetect.isDark()
 else:
@@ -142,6 +156,8 @@ class AboutDialog(QtWidgets.QDialog):
         if isMacOS():
             self.setWindowTitle("")
             self.setWindowFlags(Qt.Dialog | Qt.WindowTitleHint | Qt.WindowCloseButtonHint | Qt.CustomizeWindowHint)
+            prepare_glass_window(self, full_size_content=False)
+            self.setStyleSheet(get_macos_glass_stylesheet(bool(isDarkMode), is_dialog=True))
         else:
             self.setWindowTitle(getMessage("about-dialog-title"))
             if isWindows():
@@ -201,6 +217,11 @@ class AboutDialog(QtWidgets.QDialog):
         else:
             QtGui.QDesktopServices.openUrl(QUrl("file://" + resourcespath + "third-party-notices.txt"))
 
+    def showEvent(self, event):
+        super(AboutDialog, self).showEvent(event)
+        if isMacOS():
+            apply_window_glass(self, full_size_content=False)
+
 
 class CertificateDialog(QtWidgets.QDialog):
     def __init__(self, tlsData, parent=None):
@@ -208,6 +229,8 @@ class CertificateDialog(QtWidgets.QDialog):
         if isMacOS():
             self.setWindowTitle("")
             self.setWindowFlags(Qt.Dialog | Qt.WindowTitleHint | Qt.WindowCloseButtonHint | Qt.CustomizeWindowHint)
+            prepare_glass_window(self, full_size_content=False)
+            self.setStyleSheet(get_macos_glass_stylesheet(bool(isDarkMode), is_dialog=True))
         else:
             self.setWindowTitle(getMessage("tls-information-title"))
             if isWindows():
@@ -237,7 +260,10 @@ class CertificateDialog(QtWidgets.QDialog):
         certLayout.addWidget(certDataLabel, 3, 1, 1, 3)
         closeButton = QtWidgets.QPushButton("Close")
         closeButton.setFixedWidth(100)
-        closeButton.setAutoDefault(False)
+        if isMacOS():
+            closeButton.setDefault(True)
+        else:
+            closeButton.setAutoDefault(False)
         closeButton.clicked.connect(self.closeDialog)
         certLayout.addWidget(closeButton, 4, 3, 1, 1)
         certLayout.setVerticalSpacing(10)
@@ -247,6 +273,11 @@ class CertificateDialog(QtWidgets.QDialog):
 
     def closeDialog(self):
         self.close()
+
+    def showEvent(self, event):
+        super(CertificateDialog, self).showEvent(event)
+        if isMacOS():
+            apply_window_glass(self, full_size_content=False)
 
 
 class MainWindow(QtWidgets.QMainWindow):
@@ -1663,7 +1694,7 @@ class MainWindow(QtWidgets.QMainWindow):
         window.chatInput.setMaxLength(constants.MAX_CHAT_MESSAGE_LENGTH)
         window.chatInput.returnPressed.connect(self.sendChatMessage)
         window.chatButton = QtWidgets.QPushButton(
-            QtGui.QPixmap(resourcespath + 'email_go.png'),
+            _mac_or_pixmap_icon('paperplane.fill', 'email_go.png', isDarkMode),
             getMessage("sendmessage-label"))
         window.chatButton.pressed.connect(self.sendChatMessage)
         window.chatLayout = QtWidgets.QHBoxLayout()
@@ -1698,12 +1729,10 @@ class MainWindow(QtWidgets.QMainWindow):
         window.listlabel = QtWidgets.QLabel(getMessage("userlist-heading-label"))
         if isMacOS():
             window.listlabel.setMinimumHeight(21)
-            window.sslButton = QtWidgets.QPushButton(QtGui.QPixmap(resourcespath + 'lock_green.png').scaled(14, 14),"")
+            window.sslButton = QtWidgets.QPushButton(
+                _mac_or_pixmap_icon('lock.fill', 'lock_green.png', isDarkMode), "")
             window.sslButton.setVisible(False)
-            window.sslButton.setFixedHeight(21)
-            window.sslButton.setFixedWidth(21)
-            window.sslButton.setMinimumSize(21, 21)
-            window.sslButton.setStyleSheet("QPushButton:!hover{border: 1px solid gray;} QPushButton:hover{border:2px solid black;}")
+            window.sslButton.setFixedSize(26, 26)
         else:
             window.listlabel.setMinimumHeight(27)
             window.sslButton = QtWidgets.QPushButton(QtGui.QPixmap(resourcespath + 'lock_green.png'),"")
@@ -1733,7 +1762,8 @@ class MainWindow(QtWidgets.QMainWindow):
 
         window.listSplit = QtWidgets.QSplitter(Qt.Vertical, self)
         window.listSplit.setHandleWidth(6)
-        window.listSplit.setStyle(QtWidgets.QStyleFactory.create("fusion"))
+        if not isMacOS():
+            window.listSplit.setStyle(QtWidgets.QStyleFactory.create("fusion"))
         window.listSplit.addWidget(window.userlistFrame)
         window.listLayout.addWidget(window.listSplit)
         window.roomsCombobox = QtWidgets.QComboBox(self)
@@ -1743,7 +1773,7 @@ class MainWindow(QtWidgets.QMainWindow):
         window.roomsCombobox.setCompleter(caseSensitiveCompleter)
         #window.roomsCombobox.setMaxLength(constants.MAX_ROOM_NAME_LENGTH)
         window.roomButton = QtWidgets.QPushButton(
-            QtGui.QPixmap(resourcespath + 'door_in.png'),
+            _mac_or_pixmap_icon('door.right.hand.open', 'door_in.png', isDarkMode),
             getMessage("joinroom-label"))
         window.roomButton.pressed.connect(self.joinRoom)
         window.roomButton.setFixedWidth(window.roomButton.sizeHint().width()+3)
@@ -1771,7 +1801,8 @@ class MainWindow(QtWidgets.QMainWindow):
         window.topSplit.setHandleWidth(6)
         window.topSplit.setStretchFactor(0, 4)
         window.topSplit.setStretchFactor(1, 5)
-        window.topSplit.setStyle(QtWidgets.QStyleFactory.create("fusion"))
+        if not isMacOS():
+            window.topSplit.setStyle(QtWidgets.QStyleFactory.create("fusion"))
         window.mainLayout.addWidget(window.topSplit)
         window.topSplit.setSizePolicy(QtWidgets.QSizePolicy.Preferred, QtWidgets.QSizePolicy.Expanding)
 
@@ -1880,24 +1911,24 @@ class MainWindow(QtWidgets.QMainWindow):
         window.playbackFrame.setLayout(window.playbackLayout)
         window.seekInput = QtWidgets.QLineEdit()
         window.seekInput.returnPressed.connect(self.seekFromButton)
-        window.seekButton = QtWidgets.QPushButton(QtGui.QPixmap(resourcespath + 'clock_go.png'), "")
+        window.seekButton = QtWidgets.QPushButton(_mac_or_pixmap_icon('clock', 'clock_go.png', isDarkMode), "")
         window.seekButton.setToolTip(getMessage("seektime-menu-label"))
         window.seekButton.pressed.connect(self.seekFromButton)
         window.seekInput.setText("0:00")
         window.seekInput.setFixedWidth(60)
         window.playbackLayout.addWidget(window.seekInput)
         window.playbackLayout.addWidget(window.seekButton)
-        window.unseekButton = QtWidgets.QPushButton(QtGui.QPixmap(resourcespath + 'arrow_undo.png'), "")
+        window.unseekButton = QtWidgets.QPushButton(_mac_or_pixmap_icon('arrow.uturn.backward', 'arrow_undo.png', isDarkMode), "")
         window.unseekButton.setToolTip(getMessage("undoseek-menu-label"))
         window.unseekButton.pressed.connect(self.undoSeek)
 
         window.miscLayout = QtWidgets.QHBoxLayout()
         window.playbackLayout.addWidget(window.unseekButton)
-        window.playButton = QtWidgets.QPushButton(QtGui.QPixmap(resourcespath + 'control_play_blue.png'), "")
+        window.playButton = QtWidgets.QPushButton(_mac_or_pixmap_icon('play.fill', 'control_play_blue.png', isDarkMode), "")
         window.playButton.setToolTip(getMessage("play-menu-label"))
         window.playButton.pressed.connect(self.play)
         window.playbackLayout.addWidget(window.playButton)
-        window.pauseButton = QtWidgets.QPushButton(QtGui.QPixmap(resourcespath + 'control_pause_blue.png'), "")
+        window.pauseButton = QtWidgets.QPushButton(_mac_or_pixmap_icon('pause.fill', 'control_pause_blue.png', isDarkMode), "")
         window.pauseButton.setToolTip(getMessage("pause-menu-label"))
         window.pauseButton.pressed.connect(self.pause)
         window.playbackLayout.addWidget(window.pauseButton)
@@ -2046,6 +2077,19 @@ class MainWindow(QtWidgets.QMainWindow):
         window.mainFrame.setMidLineWidth(0)
         window.mainFrame.setContentsMargins(0, 0, 0, 0)
         window.mainFrame.setLayout(window.mainLayout)
+        if isMacOS():
+            for frame in (
+                window.mainFrame,
+                window.outputFrame,
+                window.chatFrame,
+                window.listFrame,
+                window.userlistFrame,
+                window.roomFrame,
+                window.bottomFrame,
+                window.autoplayFrame,
+                window.playbackFrame,
+            ):
+                frame.setAttribute(Qt.WA_TranslucentBackground, True)
 
         window.setCentralWidget(window.mainFrame)
 
@@ -2342,6 +2386,11 @@ class MainWindow(QtWidgets.QMainWindow):
                 self.setWindowFlags(self.windowFlags())
         self.setWindowTitle("Syncplay v" + version + revision)
         self.mainLayout = QtWidgets.QVBoxLayout()
+        if isMacOS():
+            prepare_glass_window(self, full_size_content=True)
+            self.mainLayout.setContentsMargins(16, 12, 16, 16)
+            self.mainLayout.setSpacing(10)
+            self.setStyleSheet(get_macos_glass_stylesheet(bool(isDarkMode)))
         self.addTopLayout(self)
         self.addBottomLayout(self)
         self.loadMenubar(self, passedBar)
@@ -2357,3 +2406,27 @@ class MainWindow(QtWidgets.QMainWindow):
         self.setAcceptDrops(True)
         self.clearedPlaylistNote = False
         self.uiMode = constants.GRAPHICAL_UI_MODE
+
+    def showEvent(self, event):
+        super(MainWindow, self).showEvent(event)
+        if isMacOS():
+            apply_window_glass(self, full_size_content=True)
+
+    def changeEvent(self, event):
+        super(MainWindow, self).changeEvent(event)
+        if (
+            isMacOS()
+            and event.type() == QtCore.QEvent.ApplicationPaletteChange
+            and not getattr(self, "_updating_glass_theme", False)
+        ):
+            global isDarkMode
+            new_dark = bool(darkdetect.isDark())
+            if new_dark != bool(isDarkMode):
+                isDarkMode = new_dark
+                self._updating_glass_theme = True
+                try:
+                    self.setStyleSheet(get_macos_glass_stylesheet(isDarkMode))
+                    if hasattr(self, "outputbox") and self.outputbox:
+                        self.outputbox.document().setDefaultStyleSheet(constants.STYLE_DARK_LINKS_COLOR if isDarkMode else "")
+                finally:
+                    self._updating_glass_theme = False

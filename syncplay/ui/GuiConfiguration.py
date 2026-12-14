@@ -11,6 +11,14 @@ from syncplay.watched import getDefaultWatchedHistoryExportFilename, WatchedHist
 from syncplay.players.playerFactory import PlayerFactory
 from syncplay.utils import isBSD, isLinux, isMacOS, isWindows
 from syncplay.utils import resourcespath, posixresourcespath, playerPathExists
+from syncplay.vendor import darkdetect
+from syncplay.ui.macos_glass import (
+    apply_window_glass,
+    get_macos_glass_stylesheet,
+    get_macos_tablist_stylesheet,
+    get_sf_symbol_icon,
+    prepare_glass_window,
+)
 
 from syncplay.vendor.Qt import QtCore, QtWidgets, QtGui, __binding__, IsPySide, IsPySide2, IsPySide6
 from syncplay.vendor.Qt.QtCore import Qt, QSettings, QCoreApplication, QSize, QPoint, QUrl, QLine, QEventLoop, Signal
@@ -143,22 +151,20 @@ class ConfigDialog(QtWidgets.QDialog):
                 self.saveMoreState(False)
                 self.stackedLayout.setCurrentIndex(0)
                 if isMacOS():
-                    self.mediaplayerSettingsGroup.setFixedHeight(self.mediaplayerSettingsGroup.minimumSizeHint().height())
-                    newHeight = self.connectionSettingsGroup.minimumSizeHint().height()+self.mediaplayerSettingsGroup.minimumSizeHint().height()+self.bottomButtonFrame.minimumSizeHint().height()+50
+                    self._updateMacOSDialogSize()
                 else:
                     newHeight = self.connectionSettingsGroup.minimumSizeHint().height()+self.mediaplayerSettingsGroup.minimumSizeHint().height()+self.bottomButtonFrame.minimumSizeHint().height()+13
-                if self.error:
-                    newHeight += self.errorLabel.height()+3
-                self.stackedFrame.setFixedHeight(newHeight)
-            self.adjustSize()
+                    if self.error:
+                        newHeight += self.errorLabel.height()+3
+                    self.stackedFrame.setFixedHeight(newHeight)
             if isMacOS():
-                newHeight = self.connectionSettingsGroup.minimumSizeHint().height()+self.mediaplayerSettingsGroup.minimumSizeHint().height()+self.bottomButtonFrame.minimumSizeHint().height()+50+16
-                self.setFixedWidth(self.sizeHint().width())
-                self.setFixedHeight(newHeight)
+                self._updateMacOSDialogSize()
             else:
+                self.adjustSize()
                 self.setFixedSize(self.sizeHint())
         self.moreToggling = False
-        self.setFixedWidth(self.minimumSizeHint().width())
+        if not isMacOS():
+            self.setFixedWidth(self.minimumSizeHint().width())
 
     def openHelp(self):
         self.QtGui.QDesktopServices.openUrl(QUrl("https://syncplay.pl/guide/client/"))
@@ -764,7 +770,11 @@ class ConfigDialog(QtWidgets.QDialog):
         self.serverpassTextbox.setText(self.storedPassword)
         self.defaultroomLabel = QLabel(getMessage("room-label"), self)
         self.editRoomsButton = QtWidgets.QToolButton()
-        self.editRoomsButton.setIcon(QtGui.QIcon(resourcespath + 'bullet_edit_centered.png'))
+        if isMacOS():
+            edit_sym = get_sf_symbol_icon("pencil", bool(darkdetect.isDark()))
+            self.editRoomsButton.setIcon(edit_sym if edit_sym is not None else QtGui.QIcon(resourcespath + 'bullet_edit_centered.png'))
+        else:
+            self.editRoomsButton.setIcon(QtGui.QIcon(resourcespath + 'bullet_edit_centered.png'))
         self.editRoomsButton.setObjectName(constants.LOAD_SAVE_MANUALLY_MARKER + "edit-rooms")
         self.editRoomsButton.released.connect(self.openRoomsDialog)
         self.hostLabel.setObjectName("host")
@@ -790,9 +800,7 @@ class ConfigDialog(QtWidgets.QDialog):
         self.connectionSettingsLayout.addWidget(self.roomsCombobox, 3, 1)
         self.connectionSettingsLayout.setSpacing(10)
         self.connectionSettingsGroup.setLayout(self.connectionSettingsLayout)
-        if isMacOS():
-            self.connectionSettingsGroup.setFixedHeight(self.connectionSettingsGroup.minimumSizeHint().height())
-        else:
+        if not isMacOS():
             self.connectionSettingsGroup.setMaximumHeight(self.connectionSettingsGroup.minimumSizeHint().height())
 
         self.playerargsTextbox = QLineEdit("", self)
@@ -810,12 +818,17 @@ class ConfigDialog(QtWidgets.QDialog):
         self.executablepathCombobox.setEditText(self._tryToFillPlayerPath(config['playerPath'], playerpaths))
         self.executablepathCombobox.editTextChanged.connect(self.updateExecutableIcon)
 
+        if isMacOS():
+            folder_sym = get_sf_symbol_icon("folder", bool(darkdetect.isDark()))
+            folder_icon = folder_sym if folder_sym is not None else QtGui.QIcon(resourcespath + 'folder_explore.png')
+        else:
+            folder_icon = QtGui.QIcon(resourcespath + 'folder_explore.png')
         self.executablepathLabel = QLabel(getMessage("executable-path-label"), self)
-        self.executablebrowseButton = QtWidgets.QPushButton(QtGui.QIcon(resourcespath + 'folder_explore.png'), getMessage("browse-label"))
+        self.executablebrowseButton = QtWidgets.QPushButton(folder_icon, getMessage("browse-label"))
         self.executablebrowseButton.clicked.connect(self.browsePlayerpath)
         self.mediapathTextbox = QLineEdit(config['file'], self)
         self.mediapathLabel = QLabel(getMessage("media-path-label"), self)
-        self.mediabrowseButton = QtWidgets.QPushButton(QtGui.QIcon(resourcespath + 'folder_explore.png'), getMessage("browse-label"))
+        self.mediabrowseButton = QtWidgets.QPushButton(folder_icon, getMessage("browse-label"))
         self.mediabrowseButton.clicked.connect(self.browseMediapath)
 
         self.executablepathLabel.setObjectName("executable-path")
@@ -878,7 +891,8 @@ class ConfigDialog(QtWidgets.QDialog):
             self.errorLabel.setText(error)
             self.errorLabel.setAlignment(Qt.AlignCenter)
             self.basicOptionsLayout.addWidget(self.errorLabel)
-        self.connectionSettingsGroup.setMaximumHeight(self.connectionSettingsGroup.minimumSizeHint().height())
+        if not isMacOS():
+            self.connectionSettingsGroup.setMaximumHeight(self.connectionSettingsGroup.minimumSizeHint().height())
         self.basicOptionsLayout.setAlignment(Qt.AlignTop)
         self.basicOptionsLayout.addWidget(self.connectionSettingsGroup)
         self.basicOptionsLayout.addSpacing(5)
@@ -1405,22 +1419,24 @@ class ConfigDialog(QtWidgets.QDialog):
 
         self.bottomButtonFrame = QtWidgets.QFrame()
         self.bottomButtonLayout = QtWidgets.QHBoxLayout()
-        self.helpButton = QtWidgets.QPushButton(QtGui.QIcon(resourcespath + 'help.png'), getMessage("help-label"))
+        if isMacOS():
+            self.helpButton = QtWidgets.QPushButton(getMessage("help-label"))
+            self.resetButton = QtWidgets.QPushButton(getMessage("reset-label"))
+            self.runButton = QtWidgets.QPushButton(getMessage("run-label"))
+            self.storeAndRunButton = QtWidgets.QPushButton(getMessage("storeandrun-label"))
+        else:
+            self.helpButton = QtWidgets.QPushButton(QtGui.QIcon(resourcespath + 'help.png'), getMessage("help-label"))
+            self.resetButton = QtWidgets.QPushButton(QtGui.QIcon(resourcespath + 'cog_delete.png'), getMessage("reset-label"))
+            self.runButton = QtWidgets.QPushButton(QtGui.QIcon(resourcespath + 'accept.png'), getMessage("run-label"))
+            self.storeAndRunButton = QtWidgets.QPushButton(QtGui.QIcon(resourcespath + 'accept.png'), getMessage("storeandrun-label"))
         self.helpButton.setObjectName("help")
         self.helpButton.setMaximumSize(self.helpButton.sizeHint())
         self.helpButton.released.connect(self.openHelp)
-
-        self.resetButton = QtWidgets.QPushButton(QtGui.QIcon(resourcespath + 'cog_delete.png'), getMessage("reset-label"))
         self.resetButton.setMaximumSize(self.resetButton.sizeHint())
         self.resetButton.setObjectName("reset")
         self.resetButton.released.connect(self.resetSettings)
-
-        self.runButton = QtWidgets.QPushButton(QtGui.QIcon(resourcespath + 'accept.png'), getMessage("run-label"))
-        self.runButton.released.connect(self._runWithoutStoringConfig)
-        self.runButton = QtWidgets.QPushButton(QtGui.QIcon(resourcespath + 'accept.png'), getMessage("run-label"))
         self.runButton.pressed.connect(self._runWithoutStoringConfig)
         self.runButton.setToolTip(getMessage("nostore-tooltip"))
-        self.storeAndRunButton = QtWidgets.QPushButton(QtGui.QIcon(resourcespath + 'accept.png'), getMessage("storeandrun-label"))
         self.storeAndRunButton.released.connect(self._saveDataAndLeave)
         self.bottomButtonLayout.addWidget(self.helpButton)
         self.bottomButtonLayout.addWidget(self.resetButton)
@@ -1464,7 +1480,10 @@ class ConfigDialog(QtWidgets.QDialog):
         self.tabListLayout.addWidget(self.tabListWidget)
         self.tabListFrame.setLayout(self.tabListLayout)
         self.tabListFrame.setFixedWidth(self.tabListFrame.minimumSizeHint().width() + constants.TAB_PADDING)
-        self.tabListWidget.setStyleSheet(constants.STYLE_TABLIST)
+        if isMacOS():
+            self.tabListWidget.setStyleSheet(get_macos_tablist_stylesheet(bool(darkdetect.isDark())))
+        else:
+            self.tabListWidget.setStyleSheet(constants.STYLE_TABLIST)
 
         self.tabListWidget.currentItemChanged.connect(self.tabChange)
         self.tabListWidget.itemClicked.connect(self.tabChange)
@@ -1487,9 +1506,41 @@ class ConfigDialog(QtWidgets.QDialog):
         self.close()
         self.closed.emit()
 
+    def _updateMacOSDialogSize(self):
+        for w in (
+            self,
+            self.stackedFrame,
+            self.basicOptionsFrame,
+            self.connectionSettingsGroup,
+            self.mediaplayerSettingsGroup,
+            self.bottomButtonFrame,
+            self.bottomCheckboxFrame,
+        ):
+            w.ensurePolished()
+        self.stackedFrame.setMinimumHeight(0)
+        self.stackedFrame.setMaximumHeight(16777215)
+        if self.showmoreCheckbox.isChecked():
+            self.stackedFrame.layout().activate()
+            target_h = max(self.stackedFrame.sizeHint().height(), self.stackedFrame.minimumSizeHint().height())
+        else:
+            self.basicOptionsFrame.layout().invalidate()
+            self.basicOptionsFrame.layout().activate()
+            self.basicOptionsFrame.adjustSize()
+            target_h = max(self.basicOptionsFrame.sizeHint().height(), self.basicOptionsFrame.minimumSizeHint().height())
+        self.stackedFrame.setFixedHeight(target_h)
+        self.stackedFrame.updateGeometry()
+        self.mainLayout.invalidate()
+        self.mainLayout.activate()
+        self.adjustSize()
+
     def showEvent(self, *args, **kwargs):
+        if isMacOS():
+            apply_window_glass(self, full_size_content=False)
+            self._updateMacOSDialogSize()
+            QtCore.QTimer.singleShot(0, self._updateMacOSDialogSize)
         self.ensureTabListIsVisible()
-        self.setFixedWidth(self.minimumSizeHint().width())
+        if not isMacOS():
+            self.setFixedWidth(self.minimumSizeHint().width())
 
     def clearGUIData(self, leaveMore=False):
         settings = QSettings("Syncplay", "PlayerList")
@@ -1541,6 +1592,8 @@ class ConfigDialog(QtWidgets.QDialog):
 
     def createMenubar(self):
         self.menuBar = QtWidgets.QMenuBar()
+        if isMacOS():
+            self.menuBar.setNativeMenuBar(True)
 
         # Edit menu
         self.editMenu = QtWidgets.QMenu(getMessage("edit-menu-label"), self)
@@ -1561,7 +1614,8 @@ class ConfigDialog(QtWidgets.QDialog):
 
         self.menuBar.addMenu(self.editMenu)
 
-        self.mainLayout.setMenuBar(self.menuBar)
+        if not isMacOS():
+            self.mainLayout.setMenuBar(self.menuBar)
 
     def __init__(self, config, playerpaths, error, defaultConfig):
         self.config = config
@@ -1602,8 +1656,15 @@ class ConfigDialog(QtWidgets.QDialog):
         self.stackedFrame.setLayout(self.stackedLayout)
 
         self.mainLayout = QtWidgets.QGridLayout()
-        self.mainLayout.setSpacing(0)
-        self.mainLayout.setContentsMargins(0, 0, 0, 0)
+        if isMacOS():
+            prepare_glass_window(self, full_size_content=False)
+            self.mainLayout.setSpacing(12)
+            self.mainLayout.setContentsMargins(18, 14, 18, 16)
+            self.mainLayout.setSizeConstraint(QtWidgets.QLayout.SetFixedSize)
+            self.setStyleSheet(get_macos_glass_stylesheet(bool(darkdetect.isDark()), is_dialog=True))
+        else:
+            self.mainLayout.setSpacing(0)
+            self.mainLayout.setContentsMargins(0, 0, 0, 0)
 
         self.storedPassword = self.config['password']
         self.addBasicTab()
@@ -1641,13 +1702,11 @@ class ConfigDialog(QtWidgets.QDialog):
                 self.mediapathTextbox.show()
                 self.mediapathLabel.show()
                 self.mediabrowseButton.show()
-            if isMacOS():
-                newHeight = self.connectionSettingsGroup.minimumSizeHint().height()+self.mediaplayerSettingsGroup.minimumSizeHint().height()+self.bottomButtonFrame.minimumSizeHint().height()+50
-            else:
+            if not isMacOS():
                 newHeight = self.connectionSettingsGroup.minimumSizeHint().height()+self.mediaplayerSettingsGroup.minimumSizeHint().height()+self.bottomButtonFrame.minimumSizeHint().height()+13
-            if self.error:
-                newHeight += self.errorLabel.height() + 3
-            self.stackedFrame.setFixedHeight(newHeight)
+                if self.error:
+                    newHeight += self.errorLabel.height() + 3
+                self.stackedFrame.setFixedHeight(newHeight)
         else:
             self.showmoreCheckbox.setChecked(True)
             self.tabListWidget.setCurrentRow(0)
@@ -1658,15 +1717,13 @@ class ConfigDialog(QtWidgets.QDialog):
 
         self.setLayout(self.mainLayout)
         if self.config['noStore']:
+            self.runButton.setDefault(True)
             self.runButton.setFocus()
         else:
+            self.storeAndRunButton.setDefault(True)
             self.storeAndRunButton.setFocus()
         if isMacOS():
-            initialHeight = self.connectionSettingsGroup.minimumSizeHint().height()+self.mediaplayerSettingsGroup.minimumSizeHint().height()+self.bottomButtonFrame.minimumSizeHint().height()+50
-            if self.error:
-                initialHeight += 40
-            self.setFixedWidth(self.sizeHint().width())
-            self.setFixedHeight(initialHeight)
+            self._updateMacOSDialogSize()
         else:
             self.setFixedSize(self.sizeHint())
         self.setAcceptDrops(True)
