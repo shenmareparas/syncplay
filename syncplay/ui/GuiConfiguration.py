@@ -1440,6 +1440,9 @@ class ConfigDialog(QtWidgets.QDialog):
         self.storeAndRunButton.released.connect(self._saveDataAndLeave)
         self.bottomButtonLayout.addWidget(self.helpButton)
         self.bottomButtonLayout.addWidget(self.resetButton)
+        if isMacOS():
+            self.bottomButtonLayout.addStretch(1)
+            self.storeAndRunButton.setDefault(True)
         self.bottomButtonLayout.addWidget(self.runButton)
         self.bottomButtonLayout.addWidget(self.storeAndRunButton)
         self.bottomButtonFrame.setLayout(self.bottomButtonLayout)
@@ -1470,13 +1473,31 @@ class ConfigDialog(QtWidgets.QDialog):
         self.tabListLayout = QtWidgets.QHBoxLayout()
         self.tabListFrame = QtWidgets.QFrame()
         self.tabListWidget = QtWidgets.QListWidget()
-        self.tabListWidget.addItem(QtWidgets.QListWidgetItem(QtGui.QIcon(resourcespath + "house.png"), getMessage("basics-label")))
-        self.tabListWidget.addItem(QtWidgets.QListWidgetItem(QtGui.QIcon(resourcespath + "folder_film.png"), getMessage("files-label")))
-        self.tabListWidget.addItem(QtWidgets.QListWidgetItem(QtGui.QIcon(resourcespath + "control_pause_blue.png"), getMessage("readiness-label")))
-        self.tabListWidget.addItem(QtWidgets.QListWidgetItem(QtGui.QIcon(resourcespath + "film_link.png"), getMessage("sync-label")))
-        self.tabListWidget.addItem(QtWidgets.QListWidgetItem(QtGui.QIcon(resourcespath + "user_comment.png"), getMessage("chat-label")))
-        self.tabListWidget.addItem(QtWidgets.QListWidgetItem(QtGui.QIcon(resourcespath + "error.png"), getMessage("messages-label")))
-        self.tabListWidget.addItem(QtWidgets.QListWidgetItem(QtGui.QIcon(resourcespath + "cog.png"), getMessage("misc-label")))
+        if isMacOS():
+            from syncplay.ui.macos_glass import get_sf_symbol_icon
+            is_dark = bool(darkdetect.isDark())
+            sf_map = [
+                ("house", "house.png", getMessage("basics-label")),
+                ("folder", "folder_film.png", getMessage("files-label")),
+                ("play.circle", "control_pause_blue.png", getMessage("readiness-label")),
+                ("arrow.triangle.2.circlepath", "film_link.png", getMessage("sync-label")),
+                ("bubble.left.and.bubble.right", "user_comment.png", getMessage("chat-label")),
+                ("exclamationmark.triangle", "error.png", getMessage("messages-label")),
+                ("gearshape", "cog.png", getMessage("misc-label")),
+            ]
+            self.tabListWidget.setIconSize(QtCore.QSize(18, 18))
+            self.tabListLayout.setContentsMargins(6, 10, 6, 6)
+            for sym, fallback, label in sf_map:
+                icon = get_sf_symbol_icon(sym, is_dark) or QtGui.QIcon(resourcespath + fallback)
+                self.tabListWidget.addItem(QtWidgets.QListWidgetItem(icon, label))
+        else:
+            self.tabListWidget.addItem(QtWidgets.QListWidgetItem(QtGui.QIcon(resourcespath + "house.png"), getMessage("basics-label")))
+            self.tabListWidget.addItem(QtWidgets.QListWidgetItem(QtGui.QIcon(resourcespath + "folder_film.png"), getMessage("files-label")))
+            self.tabListWidget.addItem(QtWidgets.QListWidgetItem(QtGui.QIcon(resourcespath + "control_pause_blue.png"), getMessage("readiness-label")))
+            self.tabListWidget.addItem(QtWidgets.QListWidgetItem(QtGui.QIcon(resourcespath + "film_link.png"), getMessage("sync-label")))
+            self.tabListWidget.addItem(QtWidgets.QListWidgetItem(QtGui.QIcon(resourcespath + "user_comment.png"), getMessage("chat-label")))
+            self.tabListWidget.addItem(QtWidgets.QListWidgetItem(QtGui.QIcon(resourcespath + "error.png"), getMessage("messages-label")))
+            self.tabListWidget.addItem(QtWidgets.QListWidgetItem(QtGui.QIcon(resourcespath + "cog.png"), getMessage("misc-label")))
         self.tabListLayout.addWidget(self.tabListWidget)
         self.tabListFrame.setLayout(self.tabListLayout)
         self.tabListFrame.setFixedWidth(self.tabListFrame.minimumSizeHint().width() + constants.TAB_PADDING)

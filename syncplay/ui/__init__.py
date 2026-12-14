@@ -15,6 +15,11 @@ from syncplay.ui.consoleUI import ConsoleUI
 
 
 def getUi(graphical=True, passedBar=None):
+    if os.environ.get("SYNCPLAY_JSON_BRIDGE") == "1":
+        from syncplay.ui.json_bridge import JsonBridgeUI
+        ui = JsonBridgeUI()
+        ui.start()
+        return ui
     if graphical and not isWindowsConsole():
         ui = GraphicalUI(passedBar=passedBar)
     else:

@@ -2395,6 +2395,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.addBottomLayout(self)
         self.loadMenubar(self, passedBar)
         self.populateMenubar(self)
+        if isMacOS():
+            self.addMacOSToolbar()
         self.addMainFrame(self)
         self.loadSettings()
         self.setWindowIcon(QtGui.QPixmap(resourcespath + "syncplay.png"))
@@ -2411,6 +2413,37 @@ class MainWindow(QtWidgets.QMainWindow):
         super(MainWindow, self).showEvent(event)
         if isMacOS():
             apply_window_glass(self, full_size_content=True)
+
+    def addMacOSToolbar(self):
+        self.setUnifiedTitleAndToolBarOnMac(True)
+        toolbar = self.addToolBar("Syncplay")
+        toolbar.setMovable(False)
+        toolbar.setFloatable(False)
+        toolbar.setIconSize(QtCore.QSize(18, 18))
+        toolbar.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+
+        is_dark = bool(isDarkMode)
+        spacer = QtWidgets.QWidget()
+        spacer.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Preferred)
+        toolbar.addWidget(spacer)
+
+        settings_icon = get_sf_symbol_icon("gearshape", is_dark) or QtGui.QIcon(resourcespath + "cog.png")
+        settings_action = QtWidgets.QAction(settings_icon, getMessage("config-window-title"), self)
+        settings_action.setShortcut(QtGui.QKeySequence("Ctrl+,"))
+        settings_action.setMenuRole(QtWidgets.QAction.PreferencesRole)
+        settings_action.triggered.connect(self.openMacOSSettings)
+        toolbar.addAction(settings_action)
+
+    def openMacOSSettings(self):
+        if hasattr(self, "_syncplayClient") and self._syncplayClient:
+            config = self._syncplayClient.getConfig()
+        else:
+            config = {}
+        try:
+            from syncplay.ui.GuiConfiguration import GuiConfiguration
+            GuiConfiguration(config)
+        except Exception:
+            pass
 
     def changeEvent(self, event):
         super(MainWindow, self).changeEvent(event)

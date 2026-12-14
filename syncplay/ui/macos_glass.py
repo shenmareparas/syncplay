@@ -293,22 +293,44 @@ def get_macos_glass_stylesheet(is_dark, is_dialog=False):
             background: transparent;
             color: {text_color};
         }}
+        QToolBar {{
+            background: transparent;
+            border: none;
+            spacing: 6px;
+            padding: 4px 8px;
+        }}
+        QToolBar QToolButton {{
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            padding: 5px 10px;
+            color: {text_color};
+            font-weight: 500;
+        }}
+        QToolBar QToolButton:hover {{
+            background-color: {card_bg};
+        }}
+        QToolBar QToolButton:checked {{
+            background-color: {selection_bg};
+        }}
         QGroupBox {{
             background-color: {card_bg};
             border: 1px solid {border_hairline};
             border-radius: 14px;
-            margin-top: 24px;
-            padding: 12px 12px 10px 12px;
+            margin-top: 22px;
+            padding: 12px 14px 10px 14px;
             color: {text_color};
             font-weight: 600;
         }}
         QGroupBox::title {{
             subcontrol-origin: margin;
             subcontrol-position: top left;
-            left: 6px;
+            left: 4px;
             top: 2px;
             padding: 0 2px;
             color: {title_color};
+            font-size: 12px;
+            font-weight: 600;
         }}
         QTextBrowser, QTreeView, QListWidget, QPlainTextEdit {{
             background-color: {view_bg};
@@ -349,12 +371,14 @@ def get_macos_tablist_stylesheet(is_dark):
             background-color: transparent;
             border: none;
             outline: 0;
+            padding: 4px;
         }}
         QListWidget::item {{
             color: {text_color};
             border-radius: 8px;
-            padding: 6px 8px;
+            padding: 7px 10px;
             margin: 2px 0px;
+            min-height: 20px;
         }}
         QListWidget::item:selected {{
             background-color: {item_selected};

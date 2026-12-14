@@ -587,7 +587,13 @@ class ConfigurationGetter(object):
         # Arguments not validated yet - booleans are still text values
         if self._config['language']:
             setLanguage(self._config['language'])
-        if (self._config['forceGuiPrompt'] == "True" or not self._config['file']) and not self._config['noGui'] and not utils.isWindowsConsole():
+        has_macos_saved_config = (
+            utils.isMacOS()
+            and bool(self._config.get('host'))
+            and bool(self._config.get('playerPath'))
+            and self._config['forceGuiPrompt'] != "True"
+        )
+        if (self._config['forceGuiPrompt'] == "True" or (not self._config['file'] and not has_macos_saved_config)) and not self._config['noGui'] and not utils.isWindowsConsole():
             self._forceGuiPrompt()
         self._checkConfig()
         self._config['configPath'] = iniPath

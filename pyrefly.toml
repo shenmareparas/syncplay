@@ -1,0 +1,5 @@
+# Pyrefly configuration for Syncplay
+# Suppress false-positive missing-import diagnostics for dynamic Qt shim and platform-conditional imports.
+
+[errors]
+missing-import = false
