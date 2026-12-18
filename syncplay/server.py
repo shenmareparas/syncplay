@@ -4,6 +4,7 @@ import hashlib
 import os
 import time
 from string import Template
+from typing import Any
 
 from twisted.enterprise import adbapi
 from twisted.internet import task, reactor
@@ -17,6 +18,7 @@ except:
     pass
 
 import syncplay
+import syncplay.messages
 from syncplay import constants
 from syncplay.messages import getMessage
 from syncplay.protocols import SyncServerProtocol
@@ -46,6 +48,7 @@ class SyncFactory(Factory):
         self.maxUsernameLength = maxUsernameLength if maxUsernameLength is not None else constants.MAX_USERNAME_LENGTH
         self.permanentRoomsFile = permanentRoomsFile if permanentRoomsFile is not None and os.path.isfile(permanentRoomsFile) else None
         self.permanentRooms = self.loadListFromMultilineTextFile(self.permanentRoomsFile) if self.permanentRoomsFile is not None else []
+        self._roomsDbHandle: Any = None
         if not isolateRooms:
             self._roomManager = RoomManager(self.roomsDbFile, self.permanentRooms)
         else:
@@ -107,7 +110,8 @@ class SyncFactory(Factory):
             if not meetsMinVersion(clientVersion, constants.RECENT_CLIENT_THRESHOLD):
                 oldClient = True
         if self._motdFilePath and os.path.isfile(self._motdFilePath):
-            tmpl = codecs.open(self._motdFilePath, "r", "utf-8-sig").read()
+            with open(self._motdFilePath, "r", encoding="utf-8-sig") as f:
+                tmpl = f.read()
             args = dict(version=syncplay.version, userIp=userIp, username=username, room=room)
             try:
                 motd = Template(tmpl).substitute(args)
@@ -290,8 +294,10 @@ class SyncFactory(Factory):
             print("TLS support is not enabled.")
 
     def checkLastEditCertTime(self):
+        if self.certPath is None:
+            return None
         try:
-            outTime = os.path.getmtime(self.certPath+'/cert.pem')
+            outTime = os.path.getmtime(self.certPath + '/cert.pem')
         except:
             outTime = None
         return outTime
@@ -369,10 +375,14 @@ class StatsDBManager(object):
         self._createSchema()
 
     def _createSchema(self):
+        if self._connection is None:
+            return None
         initQuery = 'create table if not exists clients_snapshots (snapshot_time INTEGER, version STRING)'
         return self._connection.runQuery(initQuery)
 
     def addVersionLog(self, timestamp, version):
+        if self._connection is None:
+            return
         content = (timestamp, version, )
         self._connection.runQuery("INSERT INTO clients_snapshots VALUES (?, ?)", content)
 
@@ -388,20 +398,30 @@ class RoomDBManager(object):
 
     def connect(self):
         self._connection = adbapi.ConnectionPool("sqlite3", self._dbPath, check_same_thread=False)
-        self._createSchema().addCallback(self.loadRooms)
+        schema = self._createSchema()
+        if schema is not None:
+            schema.addCallback(self.loadRooms)
 
     def _createSchema(self):
+        if self._connection is None:
+            return None
         initQuery = 'create table if not exists persistent_rooms (name STRING PRIMARY KEY, playlist STRING, playlistIndex INTEGER, position REAL, lastSavedUpdate INTEGER)'
         return self._connection.runQuery(initQuery)
 
     def saveRoom(self, name, playlist, playlistIndex, position, lastUpdate):
+        if self._connection is None:
+            return
         content = (name, playlist, playlistIndex, position, lastUpdate)
         self._connection.runQuery("INSERT OR REPLACE INTO persistent_rooms VALUES (?, ?, ?, ?, ?)", content)
 
     def deleteRoom(self, name):
+        if self._connection is None:
+            return
         self._connection.runQuery("DELETE FROM persistent_rooms where name = ?", [name])
 
     def loadRooms(self, result=None):
+        if self._connection is None:
+            return
         roomsQuery = "SELECT * FROM persistent_rooms"
         rooms = self._connection.runQuery(roomsQuery)
         rooms.addCallback(self.loadedRooms)
@@ -518,17 +538,17 @@ class RoomManager(object):
 
 
 class PublicRoomManager(RoomManager):
-    def broadcast(self, sender, what):
-        self.broadcastRoom(sender, what)
+    def broadcast(self, sender, whatLambda):
+        self.broadcastRoom(sender, whatLambda)
 
     def getAllWatchersForUser(self, sender):
         return sender.getRoom().getWatchers()
 
-    def moveWatcher(self, watcher, room):
+    def moveWatcher(self, watcher, roomName):
         oldRoom = watcher.getRoom()
         l = lambda w: w.sendSetting(watcher.getName(), oldRoom, None, {"left": True})
         self.broadcast(watcher, l)
-        RoomManager.moveWatcher(self, watcher, room)
+        RoomManager.moveWatcher(self, watcher, roomName)
         watcher.setFile(watcher.getFile())
 
 
@@ -545,7 +565,7 @@ class Room(object):
         self._playlist = []
         self._playlistIndex = None
         self._lastUpdate = time.time()
-        self._lastSavedUpdate = 0
+        self._lastSavedUpdate: float = 0.0
         self._position = 0
         self._permanent = False
 
@@ -652,7 +672,7 @@ class Room(object):
     def getSetBy(self):
         return self._setBy
 
-    def canControl(self, watcher):
+    def canControl(self, watcher) -> bool:
         return True
 
     def setPlaylist(self, files, setBy=None):
@@ -669,7 +689,7 @@ class Room(object):
     def getPlaylistIndex(self):
         return self._playlistIndex
 
-    def getControllers(self):
+    def getControllers(self) -> Any:
         return []
 
 class ControlledRoom(Room):
@@ -715,10 +735,10 @@ class ControlledRoom(Room):
         if self.canControl(setBy):
             self._playlistIndex = index
 
-    def canControl(self, watcher):
+    def canControl(self, watcher) -> bool:
         return watcher.getName() in self._controllers
 
-    def getControllers(self):
+    def getControllers(self) -> Any:
         return {}
 
 
@@ -734,7 +754,7 @@ class Watcher(object):
         self._lastUpdatedOn = time.time()
         self._sendStateTimer = None
         self._connector.setWatcher(self)
-        reactor.callLater(0.1, self._scheduleSendState)
+        reactor.callLater(0.1, self._scheduleSendState)  # type: ignore[arg-type]
 
     def setFile(self, file_):
         if file_ and "name" in file_:
@@ -780,7 +800,7 @@ class Watcher(object):
     def getPosition(self):
         if self._position is None:
             return None
-        if self._room.isPlaying():
+        if self._room is not None and self._room.isPlaying():
             timePassedSinceSet = time.time() - self._lastUpdatedOn
         else:
             timePassedSinceSet = 0
@@ -863,7 +883,7 @@ class Watcher(object):
             self._connector.drop()
 
     def __hasPauseChanged(self, paused):
-        if paused is None:
+        if paused is None or self._room is None:
             return False
         return self._room.isPaused() and not paused or not self._room.isPaused() and paused
 
@@ -875,8 +895,8 @@ class Watcher(object):
     def updateState(self, position, paused, doSeek, messageAge):
         pauseChanged = self.__hasPauseChanged(paused)
         self._lastUpdatedOn = time.time()
-        if pauseChanged:
-            self.getRoom().setPaused(Room.STATE_PAUSED if paused else Room.STATE_PLAYING, self)
+        if pauseChanged and self._room is not None:
+            self._room.setPaused(Room.STATE_PAUSED if paused else Room.STATE_PLAYING, self)
         if position is not None:
             position = self._updatePositionByAge(messageAge, paused, position)
             self.setPosition(position)
@@ -884,6 +904,8 @@ class Watcher(object):
             self._server.forcePositionUpdate(self, doSeek, paused)
 
     def isController(self):
+        if self._room is None:
+            return False
         return RoomPasswordProvider.isControlledRoom(self._room.getName()) \
             and self._room.canControl(self)
 

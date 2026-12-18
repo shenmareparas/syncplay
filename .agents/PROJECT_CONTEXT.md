@@ -66,10 +66,11 @@ Syncplay (version `1.7.7`, milestone `Yoitsu`, release `120`) is a Python client
 
 ### 5. UI, Configuration & Watched Tracking
 - `syncplay/ui/__init__.py` (`getUi`): Selects `MainWindow` (`syncplay/ui/gui.py`) or `ConsoleUI` (`syncplay/ui/consoleUI.py`), sets `QT_PREFERRED_BINDING` (`PySide6`, `PySide2`, `PySide`, `PyQt5`, `PyQt4`).
-- `syncplay/ui/ConfigurationGetter.py`: CLI argument parsing, `.syncplay` / `syncplay.ini` config loading/saving, relative config loading, `qt5reactor.install()`, and `appnope.nope()` on macOS.
-- `syncplay/ui/GuiConfiguration.py`: Pre-launch `ConfigDialog` for host/port/username/room/player/privacy/watched settings.
-- `syncplay/ui/gui.py`: `MainWindow`, `ConsoleInGUI`, `AboutDialog`, `CertificateDialog`, `UserlistItemDelegate`.
-- `syncplay/ui/macos_glass.py`: Zero-dependency `ctypes` Objective-C bridge for macOS 26+ Liquid Glass (`NSGlassEffectContainerView` + `NSGlassEffectView` with `NSVisualEffectView` fallback), SF Symbol icon rendering (`get_sf_symbol_icon`), and scoped Light/Dark inset-card QSS preserving native `QMacStyle` controls.
+- `syncplay/ui/ConfigurationGetter.py`: CLI argument parsing, `.syncplay` / `syncplay.ini` config loading/saving, relative config loading, `qt5reactor.install()`, `appnope.nope()` on macOS, and direct-to-`MainWindow` launch on macOS when `host` and `playerPath` are already configured.
+- `syncplay/ui/GuiConfiguration.py`: `ConfigDialog` for host/port/username/room/player/privacy/watched settings, using SF Symbol sidebar icons and macOS-aligned footer buttons on macOS.
+- `syncplay/ui/gui.py`: `MainWindow` (with unified macOS toolbar and `Cmd+,` Settings action), `ConsoleInGUI`, `AboutDialog`, `CertificateDialog`, `UserlistItemDelegate`.
+- `syncplay/ui/json_bridge.py`: Headless stdio JSON-RPC UI bridge (`JsonBridgeUI`, enabled via `SYNCPLAY_JSON_BRIDGE=1`) for native frontends.
+- `macos/SyncplayMac/`: Native SwiftUI macOS frontend (`SyncplayMacApp`, `MainWindowView`, `SettingsView`, `AuxiliaryViews`, `SyncplayBridge`) built with SwiftPM (`swift build -c release`, `swift test`) and packaged into `dist/Syncplay.app`.
 - `syncplay/watched.py`: Client-side watched episode tracking, `EpisodeFilenameParser`, `WatchedManager`, and `WatchedHistoryImportExportHelper`.
 
 ### 6. Localization & Constants
@@ -80,13 +81,10 @@ Syncplay (version `1.7.7`, milestone `Yoitsu`, release `120`) is a Python client
 ## Build, Packaging, Testing & CI
 
 - Linux/BSD install: `GNUmakefile` (`make install`, `install-client`, `install-server`, `SINGLE_USER=true` option; `Makefile` delegates to `gmake`).
-- Windows builds: `buildPy2exe.py` (32-bit PySide2 on Python 3.8 and 64-bit PySide6 on Python 3.11 in CI).
-- macOS builds: `buildPy2app.py`, `appdmg.py`, and `ci/macos-*.sh` / `ci/macos_app_*.py` (builds `Syncplay.app` and `.dmg`).
-- Debian & AppImage CI scripts: `ci/deb-script.sh`, `ci/deb-server-script.sh`, `ci/deb-installation-test.sh`, `ci/appimage-script.sh`, `ci/appimage-deploy.sh`.
+- macOS builds: `macos/SyncplayMac/` (`swift build --package-path macos/SyncplayMac -c release`), packaged into `dist/Syncplay.app`.
 - Automated Tests (`tests/`, `pytest.ini`, `requirements_dev.txt`):
   - Headless `pytest` suite covering `utils.py`, `messages.py`, `watched.py`, `ConfigurationGetter.py`, `protocols.py` (Twisted `StringTransport`), `server.py`, `client.py`, and mocked `players/` backends.
   - Run locally via `uv`: `uv run --with-requirements requirements.txt --with-requirements requirements_dev.txt pytest -v`.
-- GitHub Actions (`.github/workflows/build.yml`): Runs the `test` job (`pytest` via `uv` on Python `3.11` and `3.12`) alongside Windows x86/x64, macOS DMG, and Debian `.deb` builds.
 
 ## Working Conventions & Constraints
 

@@ -32,6 +32,7 @@ struct SettingsView: View {
                             Image(systemName: "chevron.up.chevron.down")
                         }
                         .menuStyle(.borderlessButton)
+                        .menuIndicator(.hidden)
                         .fixedSize()
                     }
                     TextField("Username", text: $username)

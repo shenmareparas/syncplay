@@ -44,19 +44,9 @@ if isMacOS() and IsPySide:
     from Cocoa import NSString, NSUTF8StringEncoding
 lastCheckedForUpdates = None
 from syncplay.vendor import darkdetect
-from syncplay.ui.macos_glass import (
-    apply_window_glass,
-    get_macos_glass_stylesheet,
-    get_sf_symbol_icon,
-    prepare_glass_window,
-)
 
 
 def _mac_or_pixmap_icon(symbol_name, fallback_png, is_dark):
-    if isMacOS():
-        sym = get_sf_symbol_icon(symbol_name, bool(is_dark))
-        if sym is not None:
-            return sym
     return QtGui.QPixmap(resourcespath + fallback_png)
 if isMacOS() or isWindows():
     isDarkMode = darkdetect.isDark()
@@ -154,10 +144,11 @@ class AboutDialog(QtWidgets.QDialog):
     def __init__(self, parent=None):
         super(AboutDialog, self).__init__(parent)
         if isMacOS():
+            pass
             self.setWindowTitle("")
             self.setWindowFlags(Qt.Dialog | Qt.WindowTitleHint | Qt.WindowCloseButtonHint | Qt.CustomizeWindowHint)
-            prepare_glass_window(self, full_size_content=False)
-            self.setStyleSheet(get_macos_glass_stylesheet(bool(isDarkMode), is_dialog=True))
+            pass
+            pass
         else:
             self.setWindowTitle(getMessage("about-dialog-title"))
             if isWindows():
@@ -220,17 +211,18 @@ class AboutDialog(QtWidgets.QDialog):
     def showEvent(self, event):
         super(AboutDialog, self).showEvent(event)
         if isMacOS():
-            apply_window_glass(self, full_size_content=False)
+            pass
 
 
 class CertificateDialog(QtWidgets.QDialog):
     def __init__(self, tlsData, parent=None):
         super(CertificateDialog, self).__init__(parent)
         if isMacOS():
+            pass
             self.setWindowTitle("")
             self.setWindowFlags(Qt.Dialog | Qt.WindowTitleHint | Qt.WindowCloseButtonHint | Qt.CustomizeWindowHint)
-            prepare_glass_window(self, full_size_content=False)
-            self.setStyleSheet(get_macos_glass_stylesheet(bool(isDarkMode), is_dialog=True))
+            pass
+            pass
         else:
             self.setWindowTitle(getMessage("tls-information-title"))
             if isWindows():
@@ -244,6 +236,7 @@ class CertificateDialog(QtWidgets.QDialog):
         connDataLabel = QtWidgets.QLabel(getMessage("tls-dialog-connection-label").format(tlsData["protocolVersion"], tlsData["cipher"]))
         certDataLabel = QtWidgets.QLabel(getMessage("tls-dialog-certificate-label").format(tlsData["issuer"], tlsData["expires"]))
         if isMacOS():
+            pass
             statusLabel.setFont(QtGui.QFont("Helvetica", 12))
             descLabel.setFont(QtGui.QFont("Helvetica", 12))
             connDataLabel.setFont(QtGui.QFont("Helvetica", 12))
@@ -261,6 +254,7 @@ class CertificateDialog(QtWidgets.QDialog):
         closeButton = QtWidgets.QPushButton("Close")
         closeButton.setFixedWidth(100)
         if isMacOS():
+            pass
             closeButton.setDefault(True)
         else:
             closeButton.setAutoDefault(False)
@@ -277,7 +271,7 @@ class CertificateDialog(QtWidgets.QDialog):
     def showEvent(self, event):
         super(CertificateDialog, self).showEvent(event)
         if isMacOS():
-            apply_window_glass(self, full_size_content=False)
+            pass
 
 
 class MainWindow(QtWidgets.QMainWindow):
@@ -1710,7 +1704,8 @@ class MainWindow(QtWidgets.QMainWindow):
         window.outputFrame = QtWidgets.QFrame()
         window.outputFrame.setLineWidth(0)
         window.outputFrame.setMidLineWidth(0)
-        if isMacOS(): window.outputLayout.setSpacing(8)
+        if isMacOS():
+            window.outputLayout.setSpacing(8)
         window.outputLayout.setContentsMargins(0, 0, 0, 0)
         window.outputLayout.addWidget(window.outputlabel)
         window.outputLayout.addWidget(window.outputbox)
@@ -1728,6 +1723,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.listTreeView.customContextMenuRequested.connect(self.openRoomMenu)
         window.listlabel = QtWidgets.QLabel(getMessage("userlist-heading-label"))
         if isMacOS():
+            pass
             window.listlabel.setMinimumHeight(21)
             window.sslButton = QtWidgets.QPushButton(
                 _mac_or_pixmap_icon('lock.fill', 'lock_green.png', isDarkMode), "")
@@ -1746,7 +1742,8 @@ class MainWindow(QtWidgets.QMainWindow):
         window.listFrame.setMidLineWidth(0)
         window.listFrame.setSizePolicy(QtWidgets.QSizePolicy.Preferred, QtWidgets.QSizePolicy.Preferred)
         window.listLayout.setContentsMargins(0, 0, 0, 0)
-        if isMacOS(): window.listLayout.setSpacing(8)
+        if isMacOS():
+            window.listLayout.setSpacing(8)
 
         window.userlistLayout = QtWidgets.QGridLayout()
         window.userlistFrame = QtWidgets.QFrame()
@@ -1758,7 +1755,8 @@ class MainWindow(QtWidgets.QMainWindow):
         window.userlistLayout.addWidget(window.listlabel, 0, 0, Qt.AlignLeft)
         window.userlistLayout.addWidget(window.sslButton, 0, 2,  Qt.AlignRight)
         window.userlistLayout.addWidget(window.listTreeView, 1, 0, 1, 3)
-        if isMacOS(): window.userlistLayout.setContentsMargins(3, 0, 3, 0)
+        if isMacOS():
+            window.userlistLayout.setContentsMargins(3, 0, 3, 0)
 
         window.listSplit = QtWidgets.QSplitter(Qt.Vertical, self)
         window.listSplit.setHandleWidth(6)
@@ -1782,6 +1780,7 @@ class MainWindow(QtWidgets.QMainWindow):
         window.roomFrame.setLayout(self.roomLayout)
         window.roomFrame.setSizePolicy(QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Minimum)
         if isMacOS():
+            pass
             window.roomLayout.setSpacing(8)
             window.roomLayout.setContentsMargins(3, 0, 0, 0)
         else:
@@ -1794,7 +1793,8 @@ class MainWindow(QtWidgets.QMainWindow):
         window.listLayout.addWidget(window.roomFrame, Qt.AlignRight)
 
         window.listFrame.setLayout(window.listLayout)
-        if isMacOS(): window.listFrame.setMinimumHeight(window.outputFrame.height())
+        if isMacOS():
+            window.listFrame.setMinimumHeight(window.outputFrame.height())
 
         window.topSplit.addWidget(window.outputFrame)
         window.topSplit.addWidget(window.listFrame)
@@ -1811,7 +1811,8 @@ class MainWindow(QtWidgets.QMainWindow):
         window.bottomFrame = QtWidgets.QFrame()
         window.bottomFrame.setLayout(window.bottomLayout)
         window.bottomLayout.setContentsMargins(0, 0, 0, 0)
-        if isMacOS(): window.bottomLayout.setSpacing(0)
+        if isMacOS():
+            window.bottomLayout.setSpacing(0)
 
         self.addPlaybackLayout(window)
 
@@ -1857,7 +1858,8 @@ class MainWindow(QtWidgets.QMainWindow):
         window.readyPushButton.setStyleSheet(constants.STYLE_READY_PUSHBUTTON)
         window.readyPushButton.setToolTip(getMessage("ready-tooltip"))
         window.listLayout.addWidget(window.readyPushButton, Qt.AlignRight)
-        if isMacOS(): window.listLayout.setContentsMargins(0, 0, 0, 10)
+        if isMacOS():
+            window.listLayout.setContentsMargins(0, 0, 0, 10)
 
         window.autoplayLayout = QtWidgets.QHBoxLayout()
         window.autoplayFrame = QtWidgets.QFrame()
@@ -1873,6 +1875,7 @@ class MainWindow(QtWidgets.QMainWindow):
         window.autoplayPushButton.toggled.connect(self.changeAutoplayState)
         window.autoplayPushButton.setFont(autoPlayFont)
         if isMacOS():
+            pass
             window.autoplayFrame.setMinimumWidth(window.listFrame.sizeHint().width())
             window.autoplayLayout.setSpacing(15)
             window.autoplayLayout.setContentsMargins(0, 8, 3, 3)
@@ -1963,6 +1966,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
         window.exitAction = window.fileMenu.addAction(getMessage("exit-menu-label"))
         if isMacOS():
+            pass
             window.exitAction.setMenuRole(QtWidgets.QAction.QuitRole)
         else:
             window.exitAction.setIcon(QtGui.QPixmap(resourcespath + 'cross.png'))
@@ -2078,6 +2082,7 @@ class MainWindow(QtWidgets.QMainWindow):
         window.mainFrame.setContentsMargins(0, 0, 0, 0)
         window.mainFrame.setLayout(window.mainLayout)
         if isMacOS():
+            pass
             for frame in (
                 window.mainFrame,
                 window.outputFrame,
@@ -2368,7 +2373,7 @@ class MainWindow(QtWidgets.QMainWindow):
     def __init__(self, passedBar=None):
         super(MainWindow, self).__init__()
         self.console = ConsoleInGUI()
-        self.console.setDaemon(True)
+        self.console.daemon = True
         self.newWatchlist = []
         self.publicServerList = []
         self.lastCheckedForUpdates = None
@@ -2378,6 +2383,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.currentRooms = []
         self.QtGui = QtGui
         if isMacOS():
+            pass
             self.setWindowFlags(self.windowFlags())
         elif not (isWindows() and IsPySide6):
             try:    
@@ -2387,15 +2393,16 @@ class MainWindow(QtWidgets.QMainWindow):
         self.setWindowTitle("Syncplay v" + version + revision)
         self.mainLayout = QtWidgets.QVBoxLayout()
         if isMacOS():
-            prepare_glass_window(self, full_size_content=True)
+            pass
             self.mainLayout.setContentsMargins(16, 12, 16, 16)
             self.mainLayout.setSpacing(10)
-            self.setStyleSheet(get_macos_glass_stylesheet(bool(isDarkMode)))
+            pass
         self.addTopLayout(self)
         self.addBottomLayout(self)
         self.loadMenubar(self, passedBar)
         self.populateMenubar(self)
         if isMacOS():
+            pass
             self.addMacOSToolbar()
         self.addMainFrame(self)
         self.loadSettings()
@@ -2412,7 +2419,7 @@ class MainWindow(QtWidgets.QMainWindow):
     def showEvent(self, event):
         super(MainWindow, self).showEvent(event)
         if isMacOS():
-            apply_window_glass(self, full_size_content=True)
+            pass
 
     def addMacOSToolbar(self):
         self.setUnifiedTitleAndToolBarOnMac(True)
@@ -2427,7 +2434,7 @@ class MainWindow(QtWidgets.QMainWindow):
         spacer.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Preferred)
         toolbar.addWidget(spacer)
 
-        settings_icon = get_sf_symbol_icon("gearshape", is_dark) or QtGui.QIcon(resourcespath + "cog.png")
+        settings_icon = QtGui.QIcon(resourcespath + "cog.png")
         settings_action = QtWidgets.QAction(settings_icon, getMessage("config-window-title"), self)
         settings_action.setShortcut(QtGui.QKeySequence("Ctrl+,"))
         settings_action.setMenuRole(QtWidgets.QAction.PreferencesRole)
@@ -2458,7 +2465,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 isDarkMode = new_dark
                 self._updating_glass_theme = True
                 try:
-                    self.setStyleSheet(get_macos_glass_stylesheet(isDarkMode))
+                    pass
                     if hasattr(self, "outputbox") and self.outputbox:
                         self.outputbox.document().setDefaultStyleSheet(constants.STYLE_DARK_LINKS_COLOR if isDarkMode else "")
                 finally:

@@ -421,7 +421,8 @@ class ConfigurationGetter(object):
                 open(iniPath, 'w').close()
             else:
                 return
-        parser.read_file(codecs.open(iniPath, "r", "utf_8_sig"))
+        with open(iniPath, "r", encoding="utf-8-sig") as f:
+            parser.read_file(f)
         for section, options in list(self._iniStructure.items()):
             if parser.has_section(section):
                 for option in options:
@@ -466,7 +467,8 @@ class ConfigurationGetter(object):
         if self._config['noStore']:
             return
         parser = SafeConfigParserUnicode(strict=False)
-        parser.read_file(codecs.open(iniPath, "r", "utf_8_sig"))
+        with open(iniPath, "r", encoding="utf-8-sig") as f:
+            parser.read_file(f)
         for section, options in list(self._iniStructure.items()):
             if not parser.has_section(section):
                 parser.add_section(section)
@@ -476,7 +478,8 @@ class ConfigurationGetter(object):
                     changed = True
                 parser.set(section, option, str(self._config[option]).replace('%', '%%'))
         if changed:
-            parser.write(codecs.open(iniPath, "wb", "utf_8_sig"))
+            with open(iniPath, "w", encoding="utf-8-sig") as f:
+                parser.write(f)
 
     def _forceGuiPrompt(self):
         from syncplay.ui.GuiConfiguration import GuiConfiguration

@@ -79,7 +79,7 @@ class WatchedHistoryImportExportHelper(object):
             missingFiles = self._getUnindexedWatchedSubfolderFiles(watchedData)
             if missingFiles:
                 backupPath = self._createBackupIfLocalFileExists()
-                now = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+                now = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
                 watchedData = dict(watchedData)
                 for filename in missingFiles.values():
                     normalisedFilename = self._normaliseHistoryFilename(filename)

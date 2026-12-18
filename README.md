@@ -1,57 +1,87 @@
-<!---
-# Copyright (C) 2019 Syncplay
-# This file is licensed under the MIT license - http://opensource.org/licenses/MIT
 
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
+<!-- markdownlint-disable MD033 MD041 -->
+<p align="center">
+  <img src="syncplay/resources/syncplay.png" alt="Syncplay Logo" width="64" />
+</p>
 
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
+<h1 align="center">Syncplay</h1>
 
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
--->
+<p align="center">
+  Synchronize video playback across multiple instances of <strong>mpv</strong>, <strong>VLC</strong>, <strong>MPC-HC</strong>, <strong>MPC-BE</strong>, <strong>IINA</strong>, and <strong>mplayer2</strong> over the Internet.
+</p>
 
-# Syncplay
+<p align="center">
+  <a href="https://syncplay.pl">Website</a> &middot;
+  <a href="https://syncplay.pl/download/">Download</a> &middot;
+  <a href="https://syncplay.pl/guide/">Documentation</a>
+</p>
+<!-- markdownlint-enable MD033 MD041 -->
 
-![GitHub Actions build status](https://github.com/Syncplay/syncplay/workflows/Build/badge.svg)
+---
 
-Solution to synchronize video playback across multiple instances of mpv, VLC, MPC-HC, MPC-BE and mplayer2 over the Internet.
+## Overview
 
-## Official website
+Syncplay synchronizes the playback position and play state of multiple media players so viewers can watch the same video together in real time. When someone pauses, unpauses, or seeks, the action is replicated across everyone connected to the same server and room.
 
-https://syncplay.pl
+> **Note:** Syncplay is not a file-sharing or video-streaming service. Each participant must have their own local copy of the media file.
 
-## Download
+## Features
 
-https://syncplay.pl/download/
+- **Real-time playback sync:** Pause, unpause, seek, and speed changes stay in sync across all participants in a room.
+- **Shared playlists:** Manage and advance through a shared queue of files.
+- **In-app chat & OSD:** Built-in room chat and on-screen notifications inside your media player.
+- **Self-hostable server:** Connect to public Syncplay servers or run your own (`syncplayServer.py`).
+- **Cross-platform:** Supports Windows, macOS, and Linux, including a native Swift macOS client in `macos/SyncplayMac`.
 
-## What does it do
+## Supported Media Players
 
-Syncplay synchronises the position and play state of multiple media players so that the viewers can watch the same thing at the same time.
-This means that when one person pauses/unpauses playback or seeks (jumps position) within their media player then this will be replicated across all media players connected to the same server and in the same 'room' (viewing session).
-When a new person joins they will also be synchronised. Syncplay also includes text-based chat so you can discuss a video as you watch it (or you could use third-party Voice over IP software to talk over a video).
+- **mpv** (and **IINA** via `iina-cli`)
+- **VLC**
+- **MPC-HC** / **MPC-BE**
+- **mplayer2**
 
-## What it doesn't do
+## Running from Source
 
-Syncplay is not a file sharing service.
+### Python Client & Server
+
+Syncplay requires Python 3.9+ and dependencies listed in `requirements.txt` and `requirements_gui.txt`.
+
+```bash
+# Install dependencies with uv
+uv sync
+
+# Run the GUI client
+uv run python syncplayClient.py
+
+# Run the server
+uv run python syncplayServer.py
+```
+
+### Native macOS Client (Swift)
+
+A native SwiftUI macOS client is available in `macos/SyncplayMac` (requires macOS 15+ and Swift 6.0+):
+
+```bash
+swift build --package-path macos/SyncplayMac -c release
+```
+
+## Building `.app` Bundles (macOS)
+
+- **Python / Qt bundle (`py2app`):**
+
+  ```bash
+  uv run --with setuptools --with py2app python buildPy2app.py py2app
+  ```
+
+- **Swift bundle:** Build `SyncplayMac` in release mode and package `macos/SyncplayMac/.build/release/SyncplayMac` into `dist/Syncplay.app`.
 
 ## License
 
-This project, the Syncplay released binaries, and all the files included in this repository unless stated otherwise in the header of the file, are licensed under the [Apache License, version 2.0](https://www.apache.org/licenses/LICENSE-2.0.html). A copy of this license is included in the LICENSE file of this repository. Licenses and attribution notices for third-party media are set out in [third-party-notices.txt](syncplay/resources/third-party-notices.txt).
+This project, the Syncplay released binaries, and all files included in this repository (unless stated otherwise in the file header) are licensed under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.html). See [LICENSE](LICENSE) for details and [third-party-notices.txt](syncplay/resources/third-party-notices.txt) for third-party attributions.
 
 ## Authors
 
-- _Initial concept and core internals developer_ - Uriziel.
-- _GUI design and current lead developer_ - Et0h.
-- _Original SyncPlay code_ - Tomasz Kowalczyk (Fluxid), who developed SyncPlay at https://github.com/fluxid/syncplay
-- _Other contributors_ - See http://syncplay.pl/about/development/
+- **Uriziel** — Initial concept and core internals developer
+- **Et0h** — GUI design and current lead developer
+- **Tomasz Kowalczyk (Fluxid)** — Original SyncPlay code ([github.com/fluxid/syncplay](https://github.com/fluxid/syncplay))
+- **Contributors** — See [syncplay.pl/about/development](http://syncplay.pl/about/development/)

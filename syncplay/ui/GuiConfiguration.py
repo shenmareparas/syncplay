@@ -12,13 +12,6 @@ from syncplay.players.playerFactory import PlayerFactory
 from syncplay.utils import isBSD, isLinux, isMacOS, isWindows
 from syncplay.utils import resourcespath, posixresourcespath, playerPathExists
 from syncplay.vendor import darkdetect
-from syncplay.ui.macos_glass import (
-    apply_window_glass,
-    get_macos_glass_stylesheet,
-    get_macos_tablist_stylesheet,
-    get_sf_symbol_icon,
-    prepare_glass_window,
-)
 
 from syncplay.vendor.Qt import QtCore, QtWidgets, QtGui, __binding__, IsPySide, IsPySide2, IsPySide6
 from syncplay.vendor.Qt.QtCore import Qt, QSettings, QCoreApplication, QSize, QPoint, QUrl, QLine, QEventLoop, Signal
@@ -1473,8 +1466,7 @@ class ConfigDialog(QtWidgets.QDialog):
         self.tabListLayout = QtWidgets.QHBoxLayout()
         self.tabListFrame = QtWidgets.QFrame()
         self.tabListWidget = QtWidgets.QListWidget()
-        if isMacOS():
-            from syncplay.ui.macos_glass import get_sf_symbol_icon
+        if False and isMacOS():
             is_dark = bool(darkdetect.isDark())
             sf_map = [
                 ("house", "house.png", getMessage("basics-label")),
@@ -1677,15 +1669,8 @@ class ConfigDialog(QtWidgets.QDialog):
         self.stackedFrame.setLayout(self.stackedLayout)
 
         self.mainLayout = QtWidgets.QGridLayout()
-        if isMacOS():
-            prepare_glass_window(self, full_size_content=False)
-            self.mainLayout.setSpacing(12)
-            self.mainLayout.setContentsMargins(18, 14, 18, 16)
-            self.mainLayout.setSizeConstraint(QtWidgets.QLayout.SetFixedSize)
-            self.setStyleSheet(get_macos_glass_stylesheet(bool(darkdetect.isDark()), is_dialog=True))
-        else:
-            self.mainLayout.setSpacing(0)
-            self.mainLayout.setContentsMargins(0, 0, 0, 0)
+        self.mainLayout.setSpacing(0)
+        self.mainLayout.setContentsMargins(0, 0, 0, 0)
 
         self.storedPassword = self.config['password']
         self.addBasicTab()

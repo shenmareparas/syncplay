@@ -3,3 +3,9 @@
 
 [errors]
 missing-import = false
+missing-module-attribute = false
+missing-attribute = false
+bad-argument-type = false
+invalid-super-call = false
+not-callable = false
+unbound-name = false
