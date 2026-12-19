@@ -36,7 +36,9 @@ _CONSTANTS_TO_RESTORE = (
 @pytest.fixture(autouse=True)
 def restore_constants():
     """Restore mutable module globals in constants and messages after each test."""
-    snapshot = {name: copy.deepcopy(getattr(constants, name)) for name in _CONSTANTS_TO_RESTORE}
+    snapshot = {
+        name: copy.deepcopy(getattr(constants, name)) for name in _CONSTANTS_TO_RESTORE
+    }
     prev_lang = messages.messages.get("CURRENT")
     yield
     for name, value in snapshot.items():
@@ -135,7 +137,9 @@ class FakePlayer(BasePlayer):
         self.displayed_messages.append((message, duration, OSDType, mood))
 
     def displayChatMessage(self, username, message):
-        self.displayed_messages.append((f"<{username}> {message}", None, constants.OSD_CHAT, None))
+        self.displayed_messages.append(
+            (f"<{username}> {message}", None, constants.OSD_CHAT, None)
+        )
 
     def drop(self):
         self.dropped = True

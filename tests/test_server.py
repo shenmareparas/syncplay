@@ -19,13 +19,21 @@ def _make_fake_connector(version="1.7.7", features=None):
     return SimpleNamespace(
         sent=sent,
         getVersion=lambda: version,
-        getFeatures=lambda: features if features is not None else {"uiMode": constants.GRAPHICAL_UI_MODE},
+        getFeatures=lambda: (
+            features
+            if features is not None
+            else {"uiMode": constants.GRAPHICAL_UI_MODE}
+        ),
         setWatcher=lambda w: None,
         isLogged=lambda: True,
-        sendState=lambda pos, paused, doSeek, setBy, forced: sent.append(("state", pos, paused, doSeek, forced)),
+        sendState=lambda pos, paused, doSeek, setBy, forced: sent.append(
+            ("state", pos, paused, doSeek, forced)
+        ),
         sendUserSetting=lambda u, r, f, e: sent.append(("user", u, r.getName(), e)),
         sendNewControlledRoom=lambda r, p: sent.append(("newControlledRoom", r, p)),
-        sendControlledRoomAuthStatus=lambda s, u, r: sent.append(("controllerAuth", s, u, r)),
+        sendControlledRoomAuthStatus=lambda s, u, r: sent.append(
+            ("controllerAuth", s, u, r)
+        ),
         sendMessage=lambda msg: sent.append(("msg", msg)),
         sendList=lambda: sent.append(("list",)),
         sendSetReady=lambda u, r, m, s: sent.append(("ready", u, r)),
@@ -129,7 +137,9 @@ class TestSyncFactoryFeaturesAndMotd:
         assert features["readiness"] is False
         assert features["chat"] is False
 
-        motd = factory.getMotd("127.0.0.1", "alice", "lobby", constants.RECENT_CLIENT_THRESHOLD)
+        motd = factory.getMotd(
+            "127.0.0.1", "alice", "lobby", constants.RECENT_CLIENT_THRESHOLD
+        )
         assert "Hello alice in lobby" in motd
 
 

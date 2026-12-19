@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SyncplayWin.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Pivot x:Name="SettingsPivot" Grid.Row="0" Margin="12,0">
+            <!-- General -->
+            <PivotItem Header="General">
+                <ScrollViewer Padding="0,8,16,16" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="14" MaxWidth="480" HorizontalAlignment="Left" Margin="0,0,0,8">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Connection" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <ComboBox x:Name="ServerAddressComboBox"
+                                      Header="Server Address"
+                                      IsEditable="True"
+                                      HorizontalAlignment="Stretch" />
+                            <TextBox x:Name="UsernameTextBox" Header="Username" PlaceholderText="Your display name" HorizontalAlignment="Stretch" />
+                            <TextBox x:Name="DefaultRoomTextBox" Header="Default Room" PlaceholderText="Lobby" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Media Player" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="PlayerPathTextBox"
+                                         Grid.Column="0"
+                                         Header="Player Executable Path"
+                                         PlaceholderText="C:\Program Files\mpv\mpv.exe"
+                                         HorizontalAlignment="Stretch" />
+                                <Button Grid.Column="1"
+                                        Content="Browse…"
+                                        VerticalAlignment="Bottom"
+                                        Click="BrowsePlayerButton_Click" />
+                            </Grid>
+                            <ComboBox x:Name="DiscoveredPlayersComboBox"
+                                      Header="Detected Players"
+                                      PlaceholderText="Choose a detected Windows player"
+                                      HorizontalAlignment="Stretch"
+                                      SelectionChanged="DiscoveredPlayersComboBox_SelectionChanged" />
+                            <ToggleSwitch x:Name="SharedPlaylistsToggle" Header="Enable Shared Playlists" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </PivotItem>
+
+            <!-- Playback & Sync -->
+            <PivotItem Header="Playback &amp; Sync">
+                <ScrollViewer Padding="0,8,16,16" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="14" MaxWidth="480" HorizontalAlignment="Left" Margin="0,0,0,8">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Play / Pause" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <ToggleSwitch x:Name="PauseOnLeaveToggle" Header="Pause when a user leaves" />
+                            <ToggleSwitch x:Name="UnpauseIfAlreadyReadyToggle" Header="Unpause if already ready" />
+                        </StackPanel>
+
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Sync" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <ToggleSwitch x:Name="SlowOnDesyncToggle" Header="Slow down on desync" />
+                            <ToggleSwitch x:Name="RewindOnDesyncToggle" Header="Rewind on major desync" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </PivotItem>
+
+            <!-- Chat & Privacy -->
+            <PivotItem Header="Chat &amp; Privacy">
+                <ScrollViewer Padding="0,8,16,16" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="14" MaxWidth="480" HorizontalAlignment="Left" Margin="0,0,0,8">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Chat &amp; OSD" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <ToggleSwitch x:Name="ChatInputEnabledToggle" Header="Enable chat input" />
+                            <ToggleSwitch x:Name="ShowOsdToggle" Header="Show player OSD messages" />
+                        </StackPanel>
+
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Privacy" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <ComboBox x:Name="PrivacyModeComboBox"
+                                      Header="Filename Privacy"
+                                      HorizontalAlignment="Stretch">
+                                <ComboBoxItem Content="Send Raw" Tag="SendRaw" />
+                                <ComboBoxItem Content="Send Hashed" Tag="SendHashed" />
+                                <ComboBoxItem Content="Do Not Send" Tag="DoNotSend" />
+                            </ComboBox>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </PivotItem>
+        </Pivot>
+
+        <!-- Footer -->
+        <Grid Grid.Row="1" Padding="20,10,20,16" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <InfoBar x:Name="SettingsInfoBar"
+                     Grid.Column="0"
+                     Severity="Success"
+                     IsOpen="False"
+                     IsClosable="True" />
+
+            <Button Grid.Column="1" Content="Save &amp; Reconnect" Click="SaveAndReconnectButton_Click" VerticalAlignment="Center" />
+            <Button Grid.Column="2" Content="Save &amp; Apply" Style="{StaticResource AccentButtonStyle}" Click="SaveAndApplyButton_Click" VerticalAlignment="Center" />
+        </Grid>
+    </Grid>
+</Page>

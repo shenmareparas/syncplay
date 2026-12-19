@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SyncplayWin.Views.PlaylistPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Empty State -->
+        <StackPanel x:Name="EmptyStatePanel"
+                    Grid.Row="0"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="10">
+            <FontIcon Glyph="&#xE8FD;" FontSize="40" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock Text="Playlist is Empty" Style="{StaticResource SubtitleTextBlockStyle}" HorizontalAlignment="Center" />
+            <TextBlock Text="Add media files to share with everyone in the room."
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       HorizontalAlignment="Center" />
+        </StackPanel>
+
+        <!-- Playlist Items -->
+        <ListView x:Name="PlaylistListView"
+                  Grid.Row="0"
+                  Padding="20,8"
+                  SelectionMode="Single"
+                  Visibility="Collapsed">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                    <Grid ColumnSpacing="10" Padding="4,6">
+                        <Grid.ContextFlyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem Text="Play" Click="ContextPlay_Click" Tag="{x:Bind}">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE768;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Text="Shuffle Remaining" Click="ShuffleRemaining_Click" />
+                                <MenuFlyoutItem Text="Shuffle Entire Playlist" Click="ShuffleEntire_Click" />
+                                <MenuFlyoutItem Text="Undo Last Change" Click="UndoPlaylist_Click" />
+                                <MenuFlyoutSeparator />
+                                <MenuFlyoutItem Text="Remove" Click="ContextRemove_Click" Tag="{x:Bind}">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74D;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </Grid.ContextFlyout>
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <FontIcon Grid.Column="0" Glyph="&#xE714;" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <Button Grid.Column="2" Content="Play" Click="PlayItemButton_Click" Tag="{x:Bind}" />
+                        <Button Grid.Column="3" Click="RemoveItemButton_Click" Tag="{x:Bind}" ToolTipService.ToolTip="Remove">
+                            <FontIcon Glyph="&#xE74D;" FontSize="13" />
+                        </Button>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <!-- Bottom Action Bar -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Padding="20,8,20,16">
+            <Button Style="{StaticResource AccentButtonStyle}" Click="AddToPlaylistButton_Click">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon Glyph="&#xE710;" FontSize="13" />
+                    <TextBlock Text="Add to Playlist" />
+                </StackPanel>
+            </Button>
+            <Button Content="Shuffle Remaining" Click="ShuffleRemaining_Click" />
+            <Button Content="Undo" Click="UndoPlaylist_Click" />
+        </StackPanel>
+    </Grid>
+</Page>

@@ -22,7 +22,10 @@ class TestMessages:
         try:
             messages.setLanguage("test_partial")
             assert messages.getMessage("LANGUAGE") == "TestPartial"
-            assert messages.getMessage("connected-successful-notification") == messages.messages["en"]["connected-successful-notification"]
+            assert (
+                messages.getMessage("connected-successful-notification")
+                == messages.messages["en"]["connected-successful-notification"]
+            )
         finally:
             messages.messages.pop("test_partial", None)
 
@@ -61,9 +64,17 @@ class TestMessages:
         for key, en_val in en_dict.items():
             if not isinstance(en_val, str):
                 continue
-            fields = [field_name for _, field_name, _, _ in formatter.parse(en_val) if field_name is not None]
+            fields = [
+                field_name
+                for _, field_name, _, _ in formatter.parse(en_val)
+                if field_name is not None
+            ]
             if not fields:
                 continue
             if all(f == "" or f.isdigit() for f in fields):
-                args = [1] * (max([int(f) for f in fields if f.isdigit()], default=len(fields)) + len(fields) + 1)
+                args = [1] * (
+                    max([int(f) for f in fields if f.isdigit()], default=len(fields))
+                    + len(fields)
+                    + 1
+                )
                 assert isinstance(en_val.format(*args), str)

@@ -33,10 +33,12 @@ def getWatchedHistoryJsonPath(config):
         if configPath:
             configDir = os.path.dirname(os.path.abspath(configPath))
     if not configDir:
-        if os.name == 'nt':
-            configDir = os.getenv('APPDATA', '')
+        if os.name == "nt":
+            configDir = os.getenv("APPDATA", "")
         else:
-            configDir = os.getenv('XDG_CONFIG_HOME', '') or os.path.join(os.path.expanduser("~"), ".config")
+            configDir = os.getenv("XDG_CONFIG_HOME", "") or os.path.join(
+                os.path.expanduser("~"), ".config"
+            )
     if not configDir:
         configDir = utils.findWorkingDir()
     return os.path.join(configDir, constants.WATCHED_HISTORY_FILENAME)
@@ -56,7 +58,11 @@ class WatchedHistoryImportExportHelper(object):
     def __init__(self, config, mediaSearchDirectories=None, watchedSubfolderName=None):
         self._config = config or {}
         self._mediaSearchDirectories = mediaSearchDirectories or []
-        self._watchedSubfolderName = watchedSubfolderName if watchedSubfolderName is not None else self._config.get("watchedSubfolder")
+        self._watchedSubfolderName = (
+            watchedSubfolderName
+            if watchedSubfolderName is not None
+            else self._config.get("watchedSubfolder")
+        )
         if self._watchedSubfolderName is None:
             self._watchedSubfolderName = constants.WATCHED_SUBFOLDER
         self._jsonPath = getWatchedHistoryJsonPath(self._config)
@@ -102,7 +108,9 @@ class WatchedHistoryImportExportHelper(object):
         }
 
     def importAndMergeWatchedHistory(self, importPath):
-        importedData = self._loadWatchedDataFromFile(importPath, requireSyncplaySchema=True)
+        importedData = self._loadWatchedDataFromFile(
+            importPath, requireSyncplaySchema=True
+        )
         localExists = os.path.exists(self._jsonPath)
         localData = self._loadLocalWatchedData()
         mergedData = dict(localData)
@@ -125,11 +133,15 @@ class WatchedHistoryImportExportHelper(object):
                 added += 1
                 continue
 
-            importedTimestamp = self._parseWatchedTimestamp(metadata.get("lastWatchedAt"))
+            importedTimestamp = self._parseWatchedTimestamp(
+                metadata.get("lastWatchedAt")
+            )
             if not importedTimestamp:
                 skipped += 1
                 continue
-            localTimestamp = self._parseWatchedTimestamp(mergedData[normalisedFilename].get("lastWatchedAt"))
+            localTimestamp = self._parseWatchedTimestamp(
+                mergedData[normalisedFilename].get("lastWatchedAt")
+            )
             if not localTimestamp or importedTimestamp > localTimestamp:
                 mergedData[normalisedFilename] = metadata
                 updated += 1
@@ -161,18 +173,27 @@ class WatchedHistoryImportExportHelper(object):
             if not mediaDirectory or not os.path.isdir(mediaDirectory):
                 continue
             for root, dirs, files in os.walk(mediaDirectory):
-                if self._normaliseDirectoryName(os.path.basename(os.path.normpath(root))) == watchedSubfolderName:
+                if (
+                    self._normaliseDirectoryName(
+                        os.path.basename(os.path.normpath(root))
+                    )
+                    == watchedSubfolderName
+                ):
                     for filename in files:
                         normalisedFilename = self._normaliseHistoryFilename(filename)
                         if normalisedFilename and normalisedFilename not in watchedData:
-                            missingFiles.setdefault(normalisedFilename, os.path.basename(filename))
+                            missingFiles.setdefault(
+                                normalisedFilename, os.path.basename(filename)
+                            )
                     dirs[:] = []
         return missingFiles
 
     def _loadLocalWatchedData(self):
         if not os.path.exists(self._jsonPath):
             return {}
-        return self._loadWatchedDataFromFile(self._jsonPath, requireSyncplaySchema=False)
+        return self._loadWatchedDataFromFile(
+            self._jsonPath, requireSyncplaySchema=False
+        )
 
     def _loadWatchedDataFromFile(self, jsonPath, requireSyncplaySchema):
         try:
@@ -225,10 +246,15 @@ class WatchedHistoryImportExportHelper(object):
     def _getBackupPath(self):
         directory = os.path.dirname(self._jsonPath)
         timestamp = datetime.datetime.now().strftime("%Y-%m-%d-%H%M%S")
-        backupPath = os.path.join(directory, ".syncplay-watched.backup-{}.json".format(timestamp))
+        backupPath = os.path.join(
+            directory, ".syncplay-watched.backup-{}.json".format(timestamp)
+        )
         counter = 2
         while os.path.exists(backupPath):
-            backupPath = os.path.join(directory, ".syncplay-watched.backup-{}-{}.json".format(timestamp, counter))
+            backupPath = os.path.join(
+                directory,
+                ".syncplay-watched.backup-{}-{}.json".format(timestamp, counter),
+            )
             counter += 1
         return backupPath
 
@@ -306,39 +332,63 @@ class EpisodeFilenameParser(object):
         candidates = []
 
         explicitPatterns = [
-            (120, "seasonEpisode", re.compile(r'(?i)(?P<prefix>.*?)[\s._-]*S(?P<season>\d{1,2})[\s._-]*E(?P<episode>\d{1,3}(?:\.5)?)(?:\s*(?:-|\+)\s*E?(?P<episodeEnd>\d{1,3}(?:\.5)?))?(?P<suffix>(?:[\s._-].*)?)$')),
-            (115, "seasonEpisode", re.compile(r'(?i)(?P<prefix>.*?)[\s._-]+(?P<season>\d{1,2})x(?P<episode>\d{1,3}(?:\.5)?)(?:\s*(?:-|\+)\s*(?P<episodeEnd>\d{1,3}(?:\.5)?))?(?P<suffix>(?:[\s._-].*)?)$')),
-            (105, "episodeWord", re.compile(r'(?i)(?P<prefix>.*?)[\s._-]+(?:episode|ep|e)[\s._-]*(?P<episode>\d{1,3}(?:\.5)?)(?:\s*(?:-|\+)\s*(?P<episodeEnd>\d{1,3}(?:\.5)?))?(?P<suffix>(?:[\s._-].*)?)$')),
+            (
+                120,
+                "seasonEpisode",
+                re.compile(
+                    r"(?i)(?P<prefix>.*?)[\s._-]*S(?P<season>\d{1,2})[\s._-]*E(?P<episode>\d{1,3}(?:\.5)?)(?:\s*(?:-|\+)\s*E?(?P<episodeEnd>\d{1,3}(?:\.5)?))?(?P<suffix>(?:[\s._-].*)?)$"
+                ),
+            ),
+            (
+                115,
+                "seasonEpisode",
+                re.compile(
+                    r"(?i)(?P<prefix>.*?)[\s._-]+(?P<season>\d{1,2})x(?P<episode>\d{1,3}(?:\.5)?)(?:\s*(?:-|\+)\s*(?P<episodeEnd>\d{1,3}(?:\.5)?))?(?P<suffix>(?:[\s._-].*)?)$"
+                ),
+            ),
+            (
+                105,
+                "episodeWord",
+                re.compile(
+                    r"(?i)(?P<prefix>.*?)[\s._-]+(?:episode|ep|e)[\s._-]*(?P<episode>\d{1,3}(?:\.5)?)(?:\s*(?:-|\+)\s*(?P<episodeEnd>\d{1,3}(?:\.5)?))?(?P<suffix>(?:[\s._-].*)?)$"
+                ),
+            ),
         ]
 
         for baseScore, candidateType, pattern in explicitPatterns:
             match = pattern.match(cleanedName)
             if match:
-                self._addEpisodeFilenameCandidateFromMatch(candidates, match, baseScore, candidateType, True)
+                self._addEpisodeFilenameCandidateFromMatch(
+                    candidates, match, baseScore, candidateType, True
+                )
 
         self._addNumericEpisodeFilenameCandidates(candidates, cleanedName)
         return candidates
 
     def _parseEpisodeNumberToken(self, episodeToken):
         # Only .5 fractional episodes are supported; halves compare safely as floats.
-        if episodeToken.endswith('.5'):
+        if episodeToken.endswith(".5"):
             return int(episodeToken[:-2]) + 0.5
         return int(episodeToken)
 
-    def _addEpisodeFilenameCandidateFromMatch(self, candidates, match, baseScore, candidateType, explicit):
+    def _addEpisodeFilenameCandidateFromMatch(
+        self, candidates, match, baseScore, candidateType, explicit
+    ):
         groups = match.groupdict()
-        episodeToken = groups.get('episode')
+        episodeToken = groups.get("episode")
         if not episodeToken:
             return
 
         episode = self._parseEpisodeNumberToken(episodeToken)
-        episodeEndText = groups.get('episodeEnd')
-        episodeEnd = self._parseEpisodeNumberToken(episodeEndText) if episodeEndText else None
-        season = groups.get('season')
+        episodeEndText = groups.get("episodeEnd")
+        episodeEnd = (
+            self._parseEpisodeNumberToken(episodeEndText) if episodeEndText else None
+        )
+        season = groups.get("season")
         self._addEpisodeFilenameCandidateFromParts(
             candidates,
-            groups.get('prefix') or "",
-            groups.get('suffix') or "",
+            groups.get("prefix") or "",
+            groups.get("suffix") or "",
             episode,
             episodeEnd,
             episodeToken,
@@ -349,24 +399,49 @@ class EpisodeFilenameParser(object):
         )
 
     def _addNumericEpisodeFilenameCandidates(self, candidates, cleanedName):
-        numberPattern = re.compile(r'(?<![A-Za-z0-9.])(?P<episode>\d{1,3}(?:\.5)?)(?![A-Za-z0-9.])')
+        numberPattern = re.compile(
+            r"(?<![A-Za-z0-9.])(?P<episode>\d{1,3}(?:\.5)?)(?![A-Za-z0-9.])"
+        )
         for match in numberPattern.finditer(cleanedName):
-            episodeToken = match.group('episode')
+            episodeToken = match.group("episode")
             episode = self._parseEpisodeNumberToken(episodeToken)
-            prefix = cleanedName[:match.start('episode')]
-            suffix = cleanedName[match.end('episode'):]
+            prefix = cleanedName[: match.start("episode")]
+            suffix = cleanedName[match.end("episode") :]
 
             self._addNumericEpisodeFilenameCandidate(
-                candidates, prefix, suffix, episode, None, episodeToken, "numeric")
+                candidates, prefix, suffix, episode, None, episodeToken, "numeric"
+            )
 
-            rangeMatch = re.match(r'(?P<separator>\s*(?:-|\+)\s*E?)(?P<episodeEnd>\d{1,3}(?:\.5)?)(?![A-Za-z0-9.])(?P<suffix>.*)$', suffix, re.I)
+            rangeMatch = re.match(
+                r"(?P<separator>\s*(?:-|\+)\s*E?)(?P<episodeEnd>\d{1,3}(?:\.5)?)(?![A-Za-z0-9.])(?P<suffix>.*)$",
+                suffix,
+                re.I,
+            )
             if rangeMatch:
-                episodeEnd = self._parseEpisodeNumberToken(rangeMatch.group('episodeEnd'))
+                episodeEnd = self._parseEpisodeNumberToken(
+                    rangeMatch.group("episodeEnd")
+                )
                 if episodeEnd > episode:
                     self._addNumericEpisodeFilenameCandidate(
-                        candidates, prefix, rangeMatch.group('suffix'), episode, episodeEnd, episodeToken, "numericRange")
+                        candidates,
+                        prefix,
+                        rangeMatch.group("suffix"),
+                        episode,
+                        episodeEnd,
+                        episodeToken,
+                        "numericRange",
+                    )
 
-    def _addNumericEpisodeFilenameCandidate(self, candidates, prefix, suffix, episode, episodeEnd, episodeToken, candidateType):
+    def _addNumericEpisodeFilenameCandidate(
+        self,
+        candidates,
+        prefix,
+        suffix,
+        episode,
+        episodeEnd,
+        episodeToken,
+        candidateType,
+    ):
         if not prefix and suffix:
             baseScore = 65
         else:
@@ -386,7 +461,19 @@ class EpisodeFilenameParser(object):
             None,
         )
 
-    def _addEpisodeFilenameCandidateFromParts(self, candidates, prefix, suffix, episode, episodeEnd, episodeToken, baseScore, candidateType, explicit, season):
+    def _addEpisodeFilenameCandidateFromParts(
+        self,
+        candidates,
+        prefix,
+        suffix,
+        episode,
+        episodeEnd,
+        episodeToken,
+        baseScore,
+        candidateType,
+        explicit,
+        season,
+    ):
         if episodeEnd is not None and episodeEnd < episode:
             return
 
@@ -407,7 +494,7 @@ class EpisodeFilenameParser(object):
             "suffixKey": suffixKey,
             "baseScore": baseScore,
             "explicit": explicit,
-            "episodeWidth": len(episodeToken.split('.')[0]),
+            "episodeWidth": len(episodeToken.split(".")[0]),
             "candidateType": candidateType,
         }
         self._addEpisodeFilenameCandidate(candidates, candidate)
@@ -431,13 +518,17 @@ class EpisodeFilenameParser(object):
                 existingCandidate.get("candidateType"),
             )
             if existingKey == candidateKey:
-                if candidate.get("baseScore", 0) > existingCandidate.get("baseScore", 0):
+                if candidate.get("baseScore", 0) > existingCandidate.get(
+                    "baseScore", 0
+                ):
                     existingCandidate.update(candidate)
                 return
         candidates.append(candidate)
 
     def _chooseEpisodeFilenameCandidate(self, candidates, contextScores=None):
-        explicitCandidates = [candidate for candidate in candidates if candidate.get("explicit")]
+        explicitCandidates = [
+            candidate for candidate in candidates if candidate.get("explicit")
+        ]
         if explicitCandidates:
             return self._getBestExplicitEpisodeFilenameCandidate(explicitCandidates)
 
@@ -456,7 +547,9 @@ class EpisodeFilenameParser(object):
         if not bestContextCandidate:
             return bestSingleCandidate
 
-        singleScore = self._getEpisodeFilenameCandidateScore(bestSingleCandidate, contextScores)
+        singleScore = self._getEpisodeFilenameCandidateScore(
+            bestSingleCandidate, contextScores
+        )
         if bestContextScore >= singleScore + 20:
             return bestContextCandidate
         return bestSingleCandidate
@@ -499,16 +592,21 @@ class EpisodeFilenameParser(object):
             cleanedName = self._normaliseEpisodeFilename(contextFilename)
             if not cleanedName:
                 continue
-            for candidate in self._getEpisodeFilenameCandidatesFromCleanedName(cleanedName):
+            for candidate in self._getEpisodeFilenameCandidatesFromCleanedName(
+                cleanedName
+            ):
                 key = (candidate.get("seriesKey"), candidate.get("season"))
-                group = groups.setdefault(key, {
-                    "filenames": set(),
-                    "episodeStarts": set(),
-                    "episodes": set(),
-                    "suffixes": set(),
-                    "episodeWidths": set(),
-                    "suffixHasEpisodeLikeNumber": False,
-                })
+                group = groups.setdefault(
+                    key,
+                    {
+                        "filenames": set(),
+                        "episodeStarts": set(),
+                        "episodes": set(),
+                        "suffixes": set(),
+                        "episodeWidths": set(),
+                        "suffixHasEpisodeLikeNumber": False,
+                    },
+                )
                 group["filenames"].add(cleanedName)
                 episodeStart = candidate.get("episodeStart")
                 episodeEnd = candidate.get("episodeEnd")
@@ -517,7 +615,9 @@ class EpisodeFilenameParser(object):
                 if episodeStart is None or episodeEnd is None:
                     continue
                 group["episodeStarts"].add(episodeStart)
-                for episodeNumber in self._getEpisodeNumbersInRange(episodeStart, episodeEnd):
+                for episodeNumber in self._getEpisodeNumbersInRange(
+                    episodeStart, episodeEnd
+                ):
                     group["episodes"].add(episodeNumber)
                 suffixKey = candidate.get("suffixKey") or ""
                 group["suffixes"].add(suffixKey)
@@ -588,7 +688,9 @@ class EpisodeFilenameParser(object):
             score += 5
 
         if candidate.get("candidateType") == "numericRange":
-            if candidate.get("episodeEnd") is not None and not candidate.get("suffixKey"):
+            if candidate.get("episodeEnd") is not None and not candidate.get(
+                "suffixKey"
+            ):
                 score += 35
             else:
                 score -= 15
@@ -602,7 +704,9 @@ class EpisodeFilenameParser(object):
     def _getEpisodeFilenameContextScore(self, candidate, contextScores):
         if not contextScores:
             return 0
-        return contextScores.get((candidate.get("seriesKey"), candidate.get("season")), 0)
+        return contextScores.get(
+            (candidate.get("seriesKey"), candidate.get("season")), 0
+        )
 
     def _getEpisodeFilenameSuffixScore(self, candidate, explicit=False):
         suffixKey = candidate.get("suffixKey") or ""
@@ -624,22 +728,32 @@ class EpisodeFilenameParser(object):
     def _suffixContainsEpisodeLikeNumber(self, suffixKey):
         if not suffixKey:
             return False
-        return bool(re.search(r'(?i)(?:^|[\s._-])(?:e|ep|episode)?[\s._-]*\d{1,3}(?:\.5)?(?:$|[\s._-])', suffixKey))
+        return bool(
+            re.search(
+                r"(?i)(?:^|[\s._-])(?:e|ep|episode)?[\s._-]*\d{1,3}(?:\.5)?(?:$|[\s._-])",
+                suffixKey,
+            )
+        )
 
     def _seriesKeyContainsEpisodeMarker(self, seriesKey):
         if not seriesKey:
             return False
-        return bool(re.search(r'(?i)(?:s\d{1,2}\s*e\d{1,3}(?:\.5)?|\d{1,2}x\d{1,3}(?:\.5)?)', seriesKey))
+        return bool(
+            re.search(
+                r"(?i)(?:s\d{1,2}\s*e\d{1,3}(?:\.5)?|\d{1,2}x\d{1,3}(?:\.5)?)",
+                seriesKey,
+            )
+        )
 
     def _normaliseEpisodeFilename(self, filename):
         filename = os.path.splitext(os.path.basename(filename))[0]
         filename = self._stripLeadingEpisodeBracketTags(filename)
         filename = self._stripEpisodeFilenameNumericReleaseMetadata(filename)
-        filename = re.sub(r'(?<=\d)\.(?=\d)', '<episode-decimal-point>', filename)
-        filename = filename.replace('_', ' ')
-        filename = filename.replace('.', ' ')
-        filename = filename.replace('<episode-decimal-point>', '.')
-        filename = re.sub(r'\s+', ' ', filename)
+        filename = re.sub(r"(?<=\d)\.(?=\d)", "<episode-decimal-point>", filename)
+        filename = filename.replace("_", " ")
+        filename = filename.replace(".", " ")
+        filename = filename.replace("<episode-decimal-point>", ".")
+        filename = re.sub(r"\s+", " ", filename)
         return filename.strip()
 
     def _normaliseEpisodeSuffixKey(self, suffix):
@@ -647,40 +761,54 @@ class EpisodeFilenameParser(object):
         return self._normaliseEpisodePrefix(suffix)
 
     def _stripEpisodeFilenameNumericReleaseMetadata(self, filename):
-        filename = re.sub(r'(?i)\[[0-9a-f]{8}\]', ' ', filename)
-        filename = re.sub(r'(?i)\b\d{3,4}x\d{3,4}\b', ' ', filename)
-        filename = re.sub(r'(?i)\b[257]\.1\b', ' ', filename)
-        filename = re.sub(r'(?i)\b(?:h\.?26[45]|x26[45])\b', ' ', filename)
-        filename = re.sub(r'(?i)\b(?:480p|576p|720p|1080p|2160p|4320p)\b', ' ', filename)
-        filename = re.sub(r'(?i)\b(?:8bit|10bit|hi10p)\b', ' ', filename)
-        filename = re.sub(r'(?i)[\[\(](?:v|version[\s._-]*)[2-7][\]\)]', ' ', filename)
-        filename = re.sub(r'(?i)(?<=\d)(?:v|version[\s._-]*)[2-7](?=$|[\s._-])', ' ', filename)
+        filename = re.sub(r"(?i)\[[0-9a-f]{8}\]", " ", filename)
+        filename = re.sub(r"(?i)\b\d{3,4}x\d{3,4}\b", " ", filename)
+        filename = re.sub(r"(?i)\b[257]\.1\b", " ", filename)
+        filename = re.sub(r"(?i)\b(?:h\.?26[45]|x26[45])\b", " ", filename)
+        filename = re.sub(
+            r"(?i)\b(?:480p|576p|720p|1080p|2160p|4320p)\b", " ", filename
+        )
+        filename = re.sub(r"(?i)\b(?:8bit|10bit|hi10p)\b", " ", filename)
+        filename = re.sub(r"(?i)[\[\(](?:v|version[\s._-]*)[2-7][\]\)]", " ", filename)
+        filename = re.sub(
+            r"(?i)(?<=\d)(?:v|version[\s._-]*)[2-7](?=$|[\s._-])", " ", filename
+        )
         return filename
 
     def _stripEpisodeFilenameReleaseMetadata(self, filename):
-        filename = re.sub(r'(?i)\[[0-9a-f]{8}\]', ' ', filename)
-        filename = re.sub(r'(?i)\b\d{3,4}x\d{3,4}\b', ' ', filename)
-        filename = re.sub(r'(?i)\b[257]\.1\b', ' ', filename)
-        filename = re.sub(r'(?i)\b(?:h\.?26[45]|x26[45]|avc|hevc|xvid|divx)\b', ' ', filename)
-        filename = re.sub(r'(?i)\b(?:480p|576p|720p|1080p|2160p|4320p)\b', ' ', filename)
-        filename = re.sub(r'(?i)\b(?:8bit|10bit|hi10p)\b', ' ', filename)
-        filename = re.sub(r'(?i)\b(?:aac|ac3|flac|mp3|opus|vorbis)\b', ' ', filename)
-        filename = re.sub(r'(?i)\b(?:hdtv|web[-\s]?dl|webrip|bluray|blu[-\s]?ray|bdrip|bdremux|remux|dvd|dvdrip|b[dr])\b', ' ', filename)
-        filename = re.sub(r'(?i)[\[\(](?:v|version[\s._-]*)[2-7][\]\)]', ' ', filename)
-        filename = re.sub(r'(?i)(?:^|[\s._-])(?:v|version[\s._-]*)[2-7](?=$|[\s._-])', ' ', filename)
+        filename = re.sub(r"(?i)\[[0-9a-f]{8}\]", " ", filename)
+        filename = re.sub(r"(?i)\b\d{3,4}x\d{3,4}\b", " ", filename)
+        filename = re.sub(r"(?i)\b[257]\.1\b", " ", filename)
+        filename = re.sub(
+            r"(?i)\b(?:h\.?26[45]|x26[45]|avc|hevc|xvid|divx)\b", " ", filename
+        )
+        filename = re.sub(
+            r"(?i)\b(?:480p|576p|720p|1080p|2160p|4320p)\b", " ", filename
+        )
+        filename = re.sub(r"(?i)\b(?:8bit|10bit|hi10p)\b", " ", filename)
+        filename = re.sub(r"(?i)\b(?:aac|ac3|flac|mp3|opus|vorbis)\b", " ", filename)
+        filename = re.sub(
+            r"(?i)\b(?:hdtv|web[-\s]?dl|webrip|bluray|blu[-\s]?ray|bdrip|bdremux|remux|dvd|dvdrip|b[dr])\b",
+            " ",
+            filename,
+        )
+        filename = re.sub(r"(?i)[\[\(](?:v|version[\s._-]*)[2-7][\]\)]", " ", filename)
+        filename = re.sub(
+            r"(?i)(?:^|[\s._-])(?:v|version[\s._-]*)[2-7](?=$|[\s._-])", " ", filename
+        )
         return filename
 
     def _stripLeadingEpisodeBracketTags(self, filename):
-        while filename.startswith('['):
-            end = filename.find(']')
+        while filename.startswith("["):
+            end = filename.find("]")
             if end == -1:
                 break
-            filename = filename[end + 1:].lstrip()
+            filename = filename[end + 1 :].lstrip()
         return filename
 
     def _normaliseEpisodePrefix(self, prefix):
-        prefix = re.sub(r'\s+', ' ', prefix)
-        prefix = prefix.strip(' -._')
+        prefix = re.sub(r"\s+", " ", prefix)
+        prefix = prefix.strip(" -._")
         return prefix.lower()
 
     def getEpisodeNumbersInRange(self, episodeStart, episodeEnd):
@@ -697,7 +825,9 @@ class EpisodeFilenameParser(object):
             return []
         if episodeEnd < episodeStart:
             return []
-        if self._isWholeEpisodeNumber(episodeStart) and self._isWholeEpisodeNumber(episodeEnd):
+        if self._isWholeEpisodeNumber(episodeStart) and self._isWholeEpisodeNumber(
+            episodeEnd
+        ):
             return list(range(int(episodeStart), int(episodeEnd) + 1))
 
         episodeNumbers = []
@@ -716,7 +846,6 @@ class EpisodeFilenameParser(object):
         return episodeNumber
 
 
-
 class WatchedManager(object):
     """
     Coordinator for the watched-file features:
@@ -733,8 +862,8 @@ class WatchedManager(object):
     def __init__(self, client):
         self._client = client
         self._episodeFilenameParser = EpisodeFilenameParser()
-        self._pendingMoves = []        # list of normalised source paths
-        self._attempts = {}            # path -> attempt count
+        self._pendingMoves = []  # list of normalised source paths
+        self._attempts = {}  # path -> attempt count
         self._lastAttemptTime = 0.0
         # JSON index cache: jsonPath -> {"data": {filename: {...}}, "mtime": float, "readError": Exception|None}
         self._jsonCache = {}
@@ -747,7 +876,9 @@ class WatchedManager(object):
         return constants.WATCHED_AUTOMOVE and len(constants.WATCHED_SUBFOLDER) > 0
 
     def _shouldUseWatchedFileInfo(self):
-        return self._shouldUseWatchedHistoryInfo() or self._shouldUseWatchedSubfolderInfo()
+        return (
+            self._shouldUseWatchedHistoryInfo() or self._shouldUseWatchedSubfolderInfo()
+        )
 
     # ------------------------------------------------------------------
     # Public API called by SyncplayClient / GUI
@@ -776,13 +907,17 @@ class WatchedManager(object):
         existingKeys = []
         for existingPath in self._pendingMoves:
             try:
-                existingKeys.append(os.path.normcase(os.path.normpath(os.path.abspath(existingPath))))
+                existingKeys.append(
+                    os.path.normcase(os.path.normpath(os.path.abspath(existingPath)))
+                )
             except Exception:
                 existingKeys.append(existingPath)
 
         if pendingKey not in existingKeys:
             self._pendingMoves.append(pendingPath)
-            self._client.ui.showDebugMessage("Marked for watched move: {}".format(pendingPath))
+            self._client.ui.showDebugMessage(
+                "Marked for watched move: {}".format(pendingPath)
+            )
 
     def markWatched(self, filePath):
         """Record a watched event immediately; queue a move only if auto-move is enabled."""
@@ -799,7 +934,9 @@ class WatchedManager(object):
             try:
                 self._recordHistory("watched", filename)
             except Exception as e:
-                self._client.ui.showDebugMessage(getMessage("watched-record-history-error").format(filename, e))
+                self._client.ui.showDebugMessage(
+                    getMessage("watched-record-history-error").format(filename, e)
+                )
         if constants.WATCHED_AUTOMOVE:
             self.queueAutoMove(correctedPath)
 
@@ -807,15 +944,23 @@ class WatchedManager(object):
         try:
             self.markWatched(filePath)
         except Exception as e:
-            self._client.ui.showDebugMessage("Could not mark watched file: {}".format(e))
+            self._client.ui.showDebugMessage(
+                "Could not mark watched file: {}".format(e)
+            )
 
     def markCurrentFileWatched(self):
         try:
-            currentFile = self._client.userlist.currentUser.file if self._client.userlist and self._client.userlist.currentUser else None
+            currentFile = (
+                self._client.userlist.currentUser.file
+                if self._client.userlist and self._client.userlist.currentUser
+                else None
+            )
             currentFilePath = currentFile.get("path") if currentFile else None
             self.markWatched(currentFilePath)
         except Exception as e:
-            self._client.ui.showDebugMessage("Could not mark watched file: {}".format(e))
+            self._client.ui.showDebugMessage(
+                "Could not mark watched file: {}".format(e)
+            )
 
     def processQueue(self):
         """Called periodically from updatePlayerStatus."""
@@ -848,7 +993,9 @@ class WatchedManager(object):
     def userMarkFilesWatched(self, fileSourcePaths):
         changed = False
         for fileSourcePath in fileSourcePaths:
-            if self.canMarkAsWatched(fileSourcePath) and self._userInitiatedMoveToWatched(fileSourcePath):
+            if self.canMarkAsWatched(
+                fileSourcePath
+            ) and self._userInitiatedMoveToWatched(fileSourcePath):
                 changed = True
         if changed:
             self._client.fileSwitch.updateInfo(queueIfUpdating=True)
@@ -857,7 +1004,9 @@ class WatchedManager(object):
     def userMarkFilesUnwatched(self, fileSourcePaths):
         changed = False
         for fileSourcePath in fileSourcePaths:
-            if self.canMarkAsUnwatched(fileSourcePath) and self._userInitiatedMoveToParent(fileSourcePath):
+            if self.canMarkAsUnwatched(
+                fileSourcePath
+            ) and self._userInitiatedMoveToParent(fileSourcePath):
                 changed = True
         if changed:
             self._client.fileSwitch.updateInfo(queueIfUpdating=True)
@@ -872,7 +1021,9 @@ class WatchedManager(object):
             if self._pendingMoves:
                 self._client.ui.showDebugMessage(
                     "Auto-move to watched subfolder disabled; clearing {} pending move(s).".format(
-                        len(self._pendingMoves)))
+                        len(self._pendingMoves)
+                    )
+                )
             self._pendingMoves = []
             self._attempts = {}
             return
@@ -880,29 +1031,52 @@ class WatchedManager(object):
         for srcPath in list(self._pendingMoves):
             try:
                 if not os.path.exists(srcPath):
-                    self._drop(srcPath, "Skipping watched move for '{}' because file no longer exists.".format(srcPath))
+                    self._drop(
+                        srcPath,
+                        "Skipping watched move for '{}' because file no longer exists.".format(
+                            srcPath
+                        ),
+                    )
                     continue
 
                 if not self._canMoveToWatchedSubfolder(srcPath):
-                    self._drop(srcPath, "Skipping watched move for '{}' because it can no longer be auto-moved.".format(srcPath))
+                    self._drop(
+                        srcPath,
+                        "Skipping watched move for '{}' because it can no longer be auto-moved.".format(
+                            srcPath
+                        ),
+                    )
                     continue
 
                 originalDir = os.path.dirname(srcPath)
                 watchedDir = utils.getWatchedSubfolder(originalDir)
                 if not watchedDir:
-                    self._drop(srcPath, "Skipping watched move for '{}' because watched subfolder is not defined.".format(srcPath))
+                    self._drop(
+                        srcPath,
+                        "Skipping watched move for '{}' because watched subfolder is not defined.".format(
+                            srcPath
+                        ),
+                    )
                     continue
 
                 self._createWatchedSubdirIfNeeded(watchedDir)
                 if not os.path.isdir(watchedDir):
-                    self._drop(srcPath, "Skipping watched move for '{}' because watched subfolder '{}' is not a directory.".format(srcPath, watchedDir))
+                    self._drop(
+                        srcPath,
+                        "Skipping watched move for '{}' because watched subfolder '{}' is not a directory.".format(
+                            srcPath, watchedDir
+                        ),
+                    )
                     continue
 
                 destPath = os.path.join(watchedDir, os.path.basename(srcPath))
 
                 if os.path.exists(destPath):
                     self._client.ui.showErrorMessage(
-                        getMessage("cannot-move-file-due-to-name-conflict-error").format(srcPath, constants.WATCHED_SUBFOLDER))
+                        getMessage(
+                            "cannot-move-file-due-to-name-conflict-error"
+                        ).format(srcPath, constants.WATCHED_SUBFOLDER)
+                    )
                     self._drop(srcPath, None)
                     continue
 
@@ -910,7 +1084,10 @@ class WatchedManager(object):
                     self._moveFile(srcPath, destPath)
                 except FileExistsError:
                     self._client.ui.showErrorMessage(
-                        getMessage("cannot-move-file-due-to-name-conflict-error").format(srcPath, constants.WATCHED_SUBFOLDER))
+                        getMessage(
+                            "cannot-move-file-due-to-name-conflict-error"
+                        ).format(srcPath, constants.WATCHED_SUBFOLDER)
+                    )
                     self._drop(srcPath, None)
                     continue
 
@@ -919,25 +1096,35 @@ class WatchedManager(object):
                 self._client.fileSwitch.updateInfo()
                 try:
                     self._client.ui.showMessage(
-                        getMessage("moved-file-to-subfolder-notification").format(srcPath, constants.WATCHED_SUBFOLDER))
+                        getMessage("moved-file-to-subfolder-notification").format(
+                            srcPath, constants.WATCHED_SUBFOLDER
+                        )
+                    )
                 except Exception as e:
-                    self._client.ui.showDebugMessage("Moved watched file but could not notify: {}".format(e))
+                    self._client.ui.showDebugMessage(
+                        "Moved watched file but could not notify: {}".format(e)
+                    )
 
             except PermissionError as e:
                 self._noteAttempt(srcPath)
                 self._client.ui.showDebugMessage(
-                    "Deferring watched move for '{}': {}".format(srcPath, e))
+                    "Deferring watched move for '{}': {}".format(srcPath, e)
+                )
 
             except Exception as e:
                 msg = str(e).lower()
-                retryable = ("in use" in msg) or ("being used" in msg) or ("sharing" in msg)
+                retryable = (
+                    ("in use" in msg) or ("being used" in msg) or ("sharing" in msg)
+                )
                 if retryable:
                     self._noteAttempt(srcPath)
                     self._client.ui.showDebugMessage(
-                        "Deferring watched move for '{}': {}".format(srcPath, e))
+                        "Deferring watched move for '{}': {}".format(srcPath, e)
+                    )
                 else:
                     self._client.ui.showErrorMessage(
-                        getMessage("watched-move-failed-error").format(srcPath, e))
+                        getMessage("watched-move-failed-error").format(srcPath, e)
+                    )
                     self._drop(srcPath, None)
 
     def _noteAttempt(self, srcPath):
@@ -945,7 +1132,8 @@ class WatchedManager(object):
         maxAttempts = getattr(constants, "WATCHED_MAX_MOVE_ATTEMPTS", None)
         if maxAttempts and self._attempts[srcPath] > maxAttempts:
             self._client.ui.showErrorMessage(
-                getMessage("watched-move-too-many-retries-error").format(srcPath))
+                getMessage("watched-move-too-many-retries-error").format(srcPath)
+            )
             self._drop(srcPath, None)
 
     def _drop(self, srcPath, debugMessage):
@@ -970,7 +1158,10 @@ class WatchedManager(object):
             return False
 
         watchedDirectory = utils.getWatchedSubfolder(directory)
-        return bool((watchedDirectory and os.path.isdir(watchedDirectory)) or constants.WATCHED_AUTOCREATESUBFOLDERS)
+        return bool(
+            (watchedDirectory and os.path.isdir(watchedDirectory))
+            or constants.WATCHED_AUTOCREATESUBFOLDERS
+        )
 
     def _createWatchedSubdirIfNeeded(self, subfolderPath):
         if not subfolderPath:
@@ -994,7 +1185,9 @@ class WatchedManager(object):
             self._client.ui.showMessage(message)
         except Exception as e:
             try:
-                self._client.ui.showDebugMessage("Completed watched action but could not notify: {}".format(e))
+                self._client.ui.showDebugMessage(
+                    "Completed watched action but could not notify: {}".format(e)
+                )
             except Exception:
                 pass
 
@@ -1005,14 +1198,18 @@ class WatchedManager(object):
 
             if not self._shouldUseWatchedFileInfo():
                 self._client.ui.showErrorMessage(
-                    getMessage("watched-file-tracking-disabled-error"))
+                    getMessage("watched-file-tracking-disabled-error")
+                )
                 return False
 
             if not self._shouldUseWatchedSubfolderInfo():
-                if self._shouldUseWatchedHistoryInfo() and not self._recordHistory("watched", filename, showConcurrentUpdateError=True):
+                if self._shouldUseWatchedHistoryInfo() and not self._recordHistory(
+                    "watched", filename, showConcurrentUpdateError=True
+                ):
                     return False
                 self._showManualActionMessage(
-                    getMessage("marked-file-as-watched-notification").format(filename))
+                    getMessage("marked-file-as-watched-notification").format(filename)
+                )
                 return True
 
             watchedDirectory = utils.getWatchedSubfolder(directory)
@@ -1020,28 +1217,49 @@ class WatchedManager(object):
             if not os.path.isdir(watchedDirectory):
                 self._client.ui.showErrorMessage(
                     getMessage("watched-subfolder-unavailable-error").format(
-                        fileSourcePath, constants.WATCHED_SUBFOLDER))
+                        fileSourcePath, constants.WATCHED_SUBFOLDER
+                    )
+                )
                 return False
             destPath = os.path.join(watchedDirectory, filename)
-            watchedDirectoryName = os.path.basename(watchedDirectory) or constants.WATCHED_SUBFOLDER
+            watchedDirectoryName = (
+                os.path.basename(watchedDirectory) or constants.WATCHED_SUBFOLDER
+            )
             if os.path.exists(destPath):
                 self._client.ui.showErrorMessage(
-                    getMessage("cannot-move-file-due-to-name-conflict-error").format(fileSourcePath, watchedDirectoryName))
+                    getMessage("cannot-move-file-due-to-name-conflict-error").format(
+                        fileSourcePath, watchedDirectoryName
+                    )
+                )
                 return False
             try:
                 self._moveFile(fileSourcePath, destPath)
             except FileExistsError:
                 self._client.ui.showErrorMessage(
-                    getMessage("cannot-move-file-due-to-name-conflict-error").format(fileSourcePath, watchedDirectoryName))
+                    getMessage("cannot-move-file-due-to-name-conflict-error").format(
+                        fileSourcePath, watchedDirectoryName
+                    )
+                )
                 return False
             if self._shouldUseWatchedHistoryInfo():
                 self._recordHistory("watched", filename)
             self._showManualActionMessage(
-                getMessage("moved-file-to-subfolder-notification").format(fileSourcePath, watchedDirectoryName))
+                getMessage("moved-file-to-subfolder-notification").format(
+                    fileSourcePath, watchedDirectoryName
+                )
+            )
             return True
         except Exception as e:
-            self._client.ui.showErrorMessage(getMessage("watched-mark-watched-error").format(os.path.basename(fileSourcePath), e))
-            self._client.ui.showDebugMessage(getMessage("watched-mark-watched-error").format(os.path.basename(fileSourcePath), e))
+            self._client.ui.showErrorMessage(
+                getMessage("watched-mark-watched-error").format(
+                    os.path.basename(fileSourcePath), e
+                )
+            )
+            self._client.ui.showDebugMessage(
+                getMessage("watched-mark-watched-error").format(
+                    os.path.basename(fileSourcePath), e
+                )
+            )
             return False
 
     def _userInitiatedMoveToParent(self, fileSourcePath):
@@ -1053,55 +1271,91 @@ class WatchedManager(object):
             if len(constants.WATCHED_SUBFOLDER) == 0:
                 if not constants.WATCHED_HISTORY_ENABLED:
                     self._client.ui.showErrorMessage(
-                        getMessage("watched-file-tracking-disabled-error"))
+                        getMessage("watched-file-tracking-disabled-error")
+                    )
                     return False
-                if not self._recordHistory("unwatched", filename, showConcurrentUpdateError=True):
+                if not self._recordHistory(
+                    "unwatched", filename, showConcurrentUpdateError=True
+                ):
                     return False
                 self._showManualActionMessage(
-                    getMessage("marked-file-as-unwatched-notification").format(filename))
+                    getMessage("marked-file-as-unwatched-notification").format(filename)
+                )
                 return True
 
             # Mixed mode: a file can be watched via JSON without physically being inside the watched subfolder.
-            if constants.WATCHED_HISTORY_ENABLED and not utils.isWatchedSubfolder(watchedDirectoryPath):
+            if constants.WATCHED_HISTORY_ENABLED and not utils.isWatchedSubfolder(
+                watchedDirectoryPath
+            ):
                 correctedPath = utils.getCorrectedPathForFile(fileSourcePath)
                 if self.isWatchedFile(correctedPath):
-                    if not self._recordHistory("unwatched", filename, showConcurrentUpdateError=True):
+                    if not self._recordHistory(
+                        "unwatched", filename, showConcurrentUpdateError=True
+                    ):
                         return False
                     self._showManualActionMessage(
-                        getMessage("marked-file-as-unwatched-notification").format(filename))
+                        getMessage("marked-file-as-unwatched-notification").format(
+                            filename
+                        )
+                    )
                     return True
 
             if not utils.isWatchedSubfolder(watchedDirectoryPath):
                 self._client.ui.showErrorMessage(
-                    getMessage("file-not-in-watched-subfolder-error").format(fileSourcePath))
+                    getMessage("file-not-in-watched-subfolder-error").format(
+                        fileSourcePath
+                    )
+                )
                 return False
             parentDir = utils.getUnwatchedParentfolder(watchedDirectoryPath)
             if not parentDir:
                 self._client.ui.showErrorMessage(
-                    getMessage("watched-parent-folder-unavailable-error").format(fileSourcePath))
+                    getMessage("watched-parent-folder-unavailable-error").format(
+                        fileSourcePath
+                    )
+                )
                 return False
             parentName = os.path.basename(parentDir)
             destPath = os.path.join(parentDir, filename)
             if os.path.exists(destPath):
                 self._client.ui.showErrorMessage(
-                    getMessage("cannot-move-file-due-to-parent-name-conflict-error").format(fileSourcePath, parentName))
+                    getMessage(
+                        "cannot-move-file-due-to-parent-name-conflict-error"
+                    ).format(fileSourcePath, parentName)
+                )
                 return False
             try:
                 self._moveFile(fileSourcePath, destPath)
             except FileExistsError:
                 self._client.ui.showErrorMessage(
-                    getMessage("cannot-move-file-due-to-parent-name-conflict-error").format(fileSourcePath, parentName))
+                    getMessage(
+                        "cannot-move-file-due-to-parent-name-conflict-error"
+                    ).format(fileSourcePath, parentName)
+                )
                 return False
             try:
                 self._recordHistory("unwatched", filename)
             except Exception as e:
-                self._client.ui.showDebugMessage(getMessage("watched-record-history-error").format(filename, e))
+                self._client.ui.showDebugMessage(
+                    getMessage("watched-record-history-error").format(filename, e)
+                )
             self._showManualActionMessage(
-                getMessage("moved-file-from-watched-subfolder-notification").format(fileSourcePath, parentName))
+                getMessage("moved-file-from-watched-subfolder-notification").format(
+                    fileSourcePath, parentName
+                )
+            )
             return True
         except Exception as e:
-            self._client.ui.showErrorMessage(getMessage("watched-mark-unwatched-error").format(os.path.basename(fileSourcePath), e))
-            self._client.ui.showDebugMessage(getMessage("watched-mark-unwatched-error").format(os.path.basename(fileSourcePath), e))
+            self._client.ui.showErrorMessage(
+                getMessage("watched-mark-unwatched-error").format(
+                    os.path.basename(fileSourcePath), e
+                )
+            )
+            self._client.ui.showDebugMessage(
+                getMessage("watched-mark-unwatched-error").format(
+                    os.path.basename(fileSourcePath), e
+                )
+            )
             return False
 
     def getSkippedEpisodeInfo(self, filename):
@@ -1118,7 +1372,9 @@ class WatchedManager(object):
             self._addPreviousWatchedDetails(skipInfo, watchedEpisodeDetails)
         return skipInfo
 
-    def maybeShowPlaylistWarningNotificationForFilename(self, playlistManager, filename):
+    def maybeShowPlaylistWarningNotificationForFilename(
+        self, playlistManager, filename
+    ):
         index = playlistManager.getPlaylistIndexFromPath(filename)
         if index is None:
             return
@@ -1137,9 +1393,8 @@ class WatchedManager(object):
             return
         self._shownPlaylistWarningNotificationKeys.add(warningKey)
         playlistManager._ui.showMessage(
-            warningText,
-            OSDType=constants.OSD_ALERT,
-            mood=constants.MESSAGE_BADNEWS)
+            warningText, OSDType=constants.OSD_ALERT, mood=constants.MESSAGE_BADNEWS
+        )
 
     def _getPlaylistWarningText(self, playlist, index):
         if playlist is None:
@@ -1157,7 +1412,11 @@ class WatchedManager(object):
         if constants.SHOW_PLAYLIST_ORDER_WARNINGS and orderWarning:
             warningParts.append(
                 getMessage("playlist-out-of-order-warning-tooltip").format(
-                    orderWarning["episode"], orderWarning["previousEpisode"], orderWarning["expectedEpisode"]))
+                    orderWarning["episode"],
+                    orderWarning["previousEpisode"],
+                    orderWarning["expectedEpisode"],
+                )
+            )
 
         if constants.SHOW_PLAYLIST_SKIP_WARNINGS:
             playlistSkipWarnings = self.getPlaylistSkipWarnings(playlist)
@@ -1166,11 +1425,18 @@ class WatchedManager(object):
         skipWarning = playlistSkipWarnings.get(index)
         if constants.SHOW_PLAYLIST_SKIP_WARNINGS and skipWarning:
             warningParts.append(
-                getMessage("playlist-skip-warning-tooltip").format(skipWarning["missingEpisode"]))
-            previousWatchedTooltip = self._getWatchedTooltipForMetadata(skipWarning.get("previousWatchedMeta"))
+                getMessage("playlist-skip-warning-tooltip").format(
+                    skipWarning["missingEpisode"]
+                )
+            )
+            previousWatchedTooltip = self._getWatchedTooltipForMetadata(
+                skipWarning.get("previousWatchedMeta")
+            )
             previousWatchedFilename = skipWarning.get("previousWatchedFilename")
             if previousWatchedTooltip and previousWatchedFilename:
-                warningParts.append("'{}': {}".format(previousWatchedFilename, previousWatchedTooltip))
+                warningParts.append(
+                    "'{}': {}".format(previousWatchedFilename, previousWatchedTooltip)
+                )
 
         return "\n".join(warningParts) if warningParts else None
 
@@ -1178,8 +1444,9 @@ class WatchedManager(object):
         if not meta or not meta.get("lastWatchedAt"):
             return None
         try:
-            dtUtc = datetime.datetime.strptime(meta["lastWatchedAt"], "%Y-%m-%dT%H:%M:%SZ").replace(
-                tzinfo=datetime.timezone.utc)
+            dtUtc = datetime.datetime.strptime(
+                meta["lastWatchedAt"], "%Y-%m-%dT%H:%M:%SZ"
+            ).replace(tzinfo=datetime.timezone.utc)
             delta = datetime.datetime.now(datetime.timezone.utc) - dtUtc
             seconds = int(delta.total_seconds())
             if seconds < 3600:
@@ -1190,7 +1457,10 @@ class WatchedManager(object):
                 age = getMessage("watched-ago-days").format(delta.days)
             room = meta.get("lastRoom") or meta.get("lastWatchedRoom") or ""
             return getMessage("watched-last-watched-tooltip").format(
-                age, room, dtUtc.astimezone().strftime(getMessage("watched-datetime-format")))
+                age,
+                room,
+                dtUtc.astimezone().strftime(getMessage("watched-datetime-format")),
+            )
         except Exception:
             return None
 
@@ -1205,7 +1475,9 @@ class WatchedManager(object):
         playlistEpisodes = {}
         episodeContext = self._episodeFilenameParser.getContext(playlist)
         for index, filename in enumerate(playlist):
-            targetInfo = self._episodeFilenameParser.parse(filename, context=episodeContext)
+            targetInfo = self._episodeFilenameParser.parse(
+                filename, context=episodeContext
+            )
             if not targetInfo:
                 continue
 
@@ -1213,7 +1485,8 @@ class WatchedManager(object):
             coveredEpisodes = set(watchedEpisodes.get(seriesKey, set()))
             coveredEpisodes.update(playlistEpisodes.get(seriesKey, set()))
             skipInfo = self._getSkippedEpisodeInfoFromParsed(
-                targetInfo, watchedEpisodes, {seriesKey: coveredEpisodes})
+                targetInfo, watchedEpisodes, {seriesKey: coveredEpisodes}
+            )
             if skipInfo:
                 self._addPreviousWatchedDetails(skipInfo, watchedEpisodeDetails)
                 warnings[index] = skipInfo
@@ -1224,11 +1497,15 @@ class WatchedManager(object):
                 if episodeEnd is None:
                     episodeEnd = episodeStart
                 episodes = playlistEpisodes.setdefault(seriesKey, set())
-                for episodeNumber in self._getEpisodeNumbersInRange(episodeStart, episodeEnd):
+                for episodeNumber in self._getEpisodeNumbersInRange(
+                    episodeStart, episodeEnd
+                ):
                     episodes.add(episodeNumber)
         return warnings
 
-    def _getSkippedEpisodeInfoFromParsed(self, targetInfo, watchedEpisodes, coveredEpisodes=None):
+    def _getSkippedEpisodeInfoFromParsed(
+        self, targetInfo, watchedEpisodes, coveredEpisodes=None
+    ):
         seriesKey = (targetInfo["seriesKey"], targetInfo["season"])
         watchedSeriesEpisodes = watchedEpisodes.get(seriesKey, set())
         if coveredEpisodes is None:
@@ -1236,7 +1513,11 @@ class WatchedManager(object):
         coveredSeriesEpisodes = coveredEpisodes.get(seriesKey, set())
 
         targetStart = targetInfo["episodeStart"]
-        if targetStart is None or not self._isWholeEpisodeNumber(targetStart) or targetStart < 3:
+        if (
+            targetStart is None
+            or not self._isWholeEpisodeNumber(targetStart)
+            or targetStart < 3
+        ):
             return None
         if targetStart in coveredSeriesEpisodes:
             return None
@@ -1323,7 +1604,9 @@ class WatchedManager(object):
         return self._normaliseEpisodeNumber(int(episodeNumber) + 1)
 
     def _getEpisodeNumbersInRange(self, episodeStart, episodeEnd):
-        return self._episodeFilenameParser.getEpisodeNumbersInRange(episodeStart, episodeEnd)
+        return self._episodeFilenameParser.getEpisodeNumbersInRange(
+            episodeStart, episodeEnd
+        )
 
     def _isWholeEpisodeNumber(self, episodeNumber):
         return self._episodeFilenameParser.isWholeEpisodeNumber(episodeNumber)
@@ -1332,7 +1615,9 @@ class WatchedManager(object):
         return self._episodeFilenameParser.normaliseEpisodeNumber(episodeNumber)
 
     def _getWatchedEpisodesBySeries(self):
-        return self._getWatchedEpisodesFromDetails(self._getWatchedEpisodeDetailsBySeries())
+        return self._getWatchedEpisodesFromDetails(
+            self._getWatchedEpisodeDetailsBySeries()
+        )
 
     def _getWatchedEpisodesFromDetails(self, watchedEpisodeDetails):
         watchedEpisodes = {}
@@ -1363,7 +1648,9 @@ class WatchedManager(object):
         for directory, files in mediaFilesCache.items():
             episodeContext = self._episodeFilenameParser.getContext(files)
             for filename in files:
-                info = self._episodeFilenameParser.parse(filename, context=episodeContext)
+                info = self._episodeFilenameParser.parse(
+                    filename, context=episodeContext
+                )
                 if not info:
                     continue
                 if info.get("seriesKey") != skipInfo.get("seriesKey"):
@@ -1378,7 +1665,9 @@ class WatchedManager(object):
                 if episodeStart is None or episodeEnd is None:
                     continue
                 if episodeStart <= missingEpisode <= episodeEnd:
-                    filepath = utils.getCorrectedPathForFile(os.path.join(directory, filename))
+                    filepath = utils.getCorrectedPathForFile(
+                        os.path.join(directory, filename)
+                    )
                     if not os.path.isfile(filepath):
                         continue
                     if episodeStart == missingEpisode:
@@ -1447,7 +1736,9 @@ class WatchedManager(object):
             episodeEnd = info.get("episodeEnd")
             if episodeEnd is None:
                 episodeEnd = info["episodeStart"]
-            for episodeNumber in self._getEpisodeNumbersInRange(info["episodeStart"], episodeEnd):
+            for episodeNumber in self._getEpisodeNumbersInRange(
+                info["episodeStart"], episodeEnd
+            ):
                 existingDetails = episodes.get(episodeNumber)
                 if existingDetails and existingDetails.get("meta") and not meta:
                     continue
@@ -1504,7 +1795,11 @@ class WatchedManager(object):
             return False
 
         directoryPath = os.path.dirname(correctedPath)
-        if self._shouldUseWatchedSubfolderInfo() and utils.isWatchedSubfolder(directoryPath) and os.path.exists(correctedPath):
+        if (
+            self._shouldUseWatchedSubfolderInfo()
+            and utils.isWatchedSubfolder(directoryPath)
+            and os.path.exists(correctedPath)
+        ):
             return True
 
         if not self._shouldUseWatchedHistoryInfo():
@@ -1520,7 +1815,11 @@ class WatchedManager(object):
 
     def getWatchedMetadata(self, filePath):
         """Return the JSON metadata dict for filePath, or None if not in the index."""
-        if not filePath or not constants.WATCHED_HISTORY_ENABLED or utils.isURL(filePath):
+        if (
+            not filePath
+            or not constants.WATCHED_HISTORY_ENABLED
+            or utils.isURL(filePath)
+        ):
             return None
         correctedPath = utils.getCorrectedPathForFile(filePath)
         if not correctedPath:
@@ -1558,8 +1857,13 @@ class WatchedManager(object):
         if readError is not None:
             if cached is None or cached.get("readError") is None:
                 self._client.ui.showDebugMessage(
-                    getMessage("watched-json-read-error").format(jsonPath, readError))
-            self._jsonCache[jsonPath] = {"data": {}, "mtime": mtime, "readError": readError}
+                    getMessage("watched-json-read-error").format(jsonPath, readError)
+                )
+            self._jsonCache[jsonPath] = {
+                "data": {},
+                "mtime": mtime,
+                "readError": readError,
+            }
             return {}
         if cached is not None and cached["mtime"] == mtime:
             return cached["data"]
@@ -1571,21 +1875,32 @@ class WatchedManager(object):
                     raw = fh.read()
                 parsed = json.loads(raw)
                 if not isinstance(parsed, dict) or parsed.get("version", 1) != 1:
-                    raise WatchedHistoryError(getMessage("watched-json-invalid-data-error"))
+                    raise WatchedHistoryError(
+                        getMessage("watched-json-invalid-data-error")
+                    )
                 watched = parsed.get("watched")
                 if not isinstance(watched, dict):
-                    raise WatchedHistoryError(getMessage("watched-json-invalid-data-error"))
+                    raise WatchedHistoryError(
+                        getMessage("watched-json-invalid-data-error")
+                    )
                 for filename, metadata in watched.items():
                     normalisedFilename = self._normaliseHistoryFilename(filename)
                     if not normalisedFilename or not isinstance(metadata, dict):
-                        raise WatchedHistoryError(getMessage("watched-json-invalid-data-error"))
+                        raise WatchedHistoryError(
+                            getMessage("watched-json-invalid-data-error")
+                        )
                     data[normalisedFilename] = metadata
             except Exception as e:
                 self._client.ui.showDebugMessage(
-                    getMessage("watched-json-read-error").format(jsonPath, e))
+                    getMessage("watched-json-read-error").format(jsonPath, e)
+                )
                 readError = e
                 data = {}
-        self._jsonCache[jsonPath] = {"data": data, "mtime": mtime, "readError": readError}
+        self._jsonCache[jsonPath] = {
+            "data": data,
+            "mtime": mtime,
+            "readError": readError,
+        }
         return data
 
     def _writeJson(self, jsonPath, watchedData, expectedMtime=None):
@@ -1612,13 +1927,19 @@ class WatchedManager(object):
                 newMtime = os.path.getmtime(jsonPath)
             except OSError:
                 newMtime = None
-            self._jsonCache[jsonPath] = {"data": dict(watchedData), "mtime": newMtime, "readError": None}
+            self._jsonCache[jsonPath] = {
+                "data": dict(watchedData),
+                "mtime": newMtime,
+                "readError": None,
+            }
             return True
         except Exception as e:
             self._client.ui.showErrorMessage(
-                getMessage("watched-json-write-error").format(jsonPath, e))
+                getMessage("watched-json-write-error").format(jsonPath, e)
+            )
             self._client.ui.showDebugMessage(
-                getMessage("watched-json-write-error").format(jsonPath, e))
+                getMessage("watched-json-write-error").format(jsonPath, e)
+            )
             try:
                 os.remove(tmpPath)
             except OSError:
@@ -1648,7 +1969,8 @@ class WatchedManager(object):
             readError = cached.get("readError")
             if readError is not None:
                 self._client.ui.showErrorMessage(
-                    getMessage("watched-json-read-error").format(jsonPath, readError))
+                    getMessage("watched-json-read-error").format(jsonPath, readError)
+                )
                 return False
             expectedMtime = cached.get("mtime")
             watchedData = dict(watchedData)
@@ -1667,14 +1989,18 @@ class WatchedManager(object):
                     "lastRoom": room,
                 }
 
-            writeResult = self._writeJson(jsonPath, watchedData, expectedMtime=expectedMtime)
+            writeResult = self._writeJson(
+                jsonPath, watchedData, expectedMtime=expectedMtime
+            )
             if writeResult is True:
                 return True
             if writeResult is None:
                 allFailuresWereConcurrent = False
 
         if allFailuresWereConcurrent:
-            message = getMessage("watched-json-concurrent-update-error").format(jsonPath)
+            message = getMessage("watched-json-concurrent-update-error").format(
+                jsonPath
+            )
             self._client.ui.showDebugMessage(message)
             if showConcurrentUpdateError:
                 self._client.ui.showErrorMessage(message)

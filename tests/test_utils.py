@@ -1,7 +1,11 @@
 import pytest
 
 from syncplay import constants, messages, utils
-from syncplay.utils import NotControlledRoom, RandomStringGenerator, RoomPasswordProvider
+from syncplay.utils import (
+    NotControlledRoom,
+    RandomStringGenerator,
+    RoomPasswordProvider,
+)
 
 
 class TestTimeAndSizeFormatting:
@@ -24,8 +28,12 @@ class TestTimeAndSizeFormatting:
         messages.setLanguage("en")
         assert utils.formatSize(0) == "???"
         assert utils.formatSize("hashed-size") == "???"
-        assert utils.formatSize(5 * 1048576) == "5" + messages.getMessage("megabyte-suffix")
-        assert utils.formatSize(int(1.5 * 1048576), precise=True) == "1.5" + messages.getMessage("megabyte-suffix")
+        assert utils.formatSize(5 * 1048576) == "5" + messages.getMessage(
+            "megabyte-suffix"
+        )
+        assert utils.formatSize(
+            int(1.5 * 1048576), precise=True
+        ) == "1.5" + messages.getMessage("megabyte-suffix")
 
 
 class TestTextAndVersionHelpers:
@@ -48,14 +56,23 @@ class TestTextAndVersionHelpers:
         assert utils.isURL("https://www.youtube.com/watch?v=123") is True
         assert utils.isURL("/local/video.mkv") is False
         assert utils.isURL(None) is False
-        assert utils.getDomainFromURL("https://www.youtube.com/watch?v=123") == "youtube.com"
+        assert (
+            utils.getDomainFromURL("https://www.youtube.com/watch?v=123")
+            == "youtube.com"
+        )
         assert utils.getDomainFromURL("https://youtu.be/abc") == "youtu.be"
         assert utils.getDomainFromURL("not-a-url") is None
 
     def test_playlist_is_valid(self):
         assert utils.playlistIsValid(["a.mkv", "b.mkv"]) is True
-        assert utils.playlistIsValid(["x.mkv"] * (constants.PLAYLIST_MAX_ITEMS + 1)) is False
-        assert utils.playlistIsValid(["a" * (constants.PLAYLIST_MAX_CHARACTERS + 1)]) is False
+        assert (
+            utils.playlistIsValid(["x.mkv"] * (constants.PLAYLIST_MAX_ITEMS + 1))
+            is False
+        )
+        assert (
+            utils.playlistIsValid(["a" * (constants.PLAYLIST_MAX_CHARACTERS + 1)])
+            is False
+        )
 
 
 class TestFilenameAndPrivacyComparison:
@@ -68,7 +85,9 @@ class TestFilenameAndPrivacyComparison:
     def test_same_filename_raw_hashed_and_hidden(self):
         assert utils.sameFilename("Movie.mkv", "movie_mkv") is True
         assert utils.sameFilename("Movie.mkv", utils.hashFilename("Movie.mkv")) is True
-        assert utils.sameFilename(constants.PRIVACY_HIDDENFILENAME, "anything.mkv") is True
+        assert (
+            utils.sameFilename(constants.PRIVACY_HIDDENFILENAME, "anything.mkv") is True
+        )
         assert utils.sameFilename("Episode1.mkv", "Episode2.mkv") is False
 
     def test_same_filesize_and_duration(self):

@@ -3,15 +3,16 @@ from syncplay import constants
 from syncplay.players.mpv import MpvPlayer
 from syncplay.utils import playerPathExists
 
+
 class MpvnetPlayer(MpvPlayer):
-
-
     @staticmethod
     def run(client, playerPath, filePath, args):
-            args.extend(constants.MPV_NET_EXTRA_ARGS)
-            constants.MPV_NEW_VERSION = True
-            constants.MPV_OSC_VISIBILITY_CHANGE_VERSION = True
-            return MpvnetPlayer(client, MpvnetPlayer.getExpandedPath(playerPath), filePath, args)
+        args.extend(constants.MPV_NET_EXTRA_ARGS)
+        constants.MPV_NEW_VERSION = True
+        constants.MPV_OSC_VISIBILITY_CHANGE_VERSION = True
+        return MpvnetPlayer(
+            client, MpvnetPlayer.getExpandedPath(playerPath), filePath, args
+        )
 
     @staticmethod
     def getDefaultPlayerPathsList():
@@ -22,13 +23,11 @@ class MpvnetPlayer(MpvPlayer):
                 l.append(p)
         return l
 
-
     @staticmethod
     def isValidPlayerPath(path):
         if "mpvnet" in path and MpvnetPlayer.getExpandedPath(path):
             return True
         return False
-
 
     @staticmethod
     def getExpandedPath(playerPath):
@@ -41,14 +40,11 @@ class MpvnetPlayer(MpvPlayer):
                 return playerPath
         if os.access(playerPath, os.X_OK):
             return playerPath
-        for path in os.environ['PATH'].split(':'):
+        for path in os.environ["PATH"].split(":"):
             path = os.path.join(os.path.realpath(path), playerPath)
             if os.access(path, os.X_OK):
                 return path
 
-
     @staticmethod
     def getIconPath(path):
         return constants.MPVNET_ICONPATH
-
-

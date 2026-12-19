@@ -5,11 +5,10 @@
 # Filename, dictionary name and LANGUAGE-TAG value based on ISO country code. Language tag listed at https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/a9eac961-e77d-41a6-90a5-ce1a8b0cdb9c?redirectedfrom=MSDN
 
 tr = {
-    "LANGUAGE": "Türkçe", # Turkish
+    "LANGUAGE": "Türkçe",  # Turkish
     "LANGUAGE-TAG": "tr",
-
     # Strings for Windows NSIS installer
-    "installer-language-file": "Turkish.nlf", # Relevant .nlf file at https://github.com/kichik/nsis/tree/master/Contrib/Language%20files
+    "installer-language-file": "Turkish.nlf",  # Relevant .nlf file at https://github.com/kichik/nsis/tree/master/Contrib/Language%20files
     "installer-associate": "Syncplay'i ortam dosyalarıyla ilişkilendirin.",
     "installer-shortcut": "Aşağıdaki konumlarda kısayollar oluşturun:",
     "installer-start-menu": "Başlangıç menüsü",
@@ -17,12 +16,9 @@ tr = {
     "installer-quick-launch-bar": "Hızlı Başlatma Çubuğu",
     "installer-automatic-updates": "Güncellemeleri otomatik denetle",
     "installer-uninstall-configuration": "Yapılandırma dosyasını silin.",
-
     # Client notifications
     "config-cleared-notification": "Ayarlar temizlendi. Geçerli bir konfigürasyon kaydettiğinizde değişiklikler kaydedilecektir.",
-
     "relative-config-notification": "Göreli yapılandırma dosya(ları) yüklendi: {}",
-
     "connection-attempt-notification": "{} İle bağlantı kurulmaya çalışılıyor: {}",  # Port, IP
     "reconnection-attempt-notification": "Sunucuyla bağlantı kesildi, yeniden bağlanılmaya çalışılıyor",
     "disconnection-notification": "Sunucuyla bağlantısı kesildi",
@@ -30,41 +26,32 @@ tr = {
     "connected-successful-notification": "Sunucuya başarıyla bağlandı",
     "retrying-notification": "% s,% d saniye içinde yeniden deneniyor ...",  # Seconds
     "reachout-successful-notification": "Başarıyla ulaşıldı {} ({})",
-
     "rewind-notification": "{} ile zaman farkı nedeniyle geri alındı",  # User
     "fastforward-notification": "{} ile zaman farkı nedeniyle ileri sarıldı",  # User
     "slowdown-notification": "{} ile zaman farkı nedeniyele nedeniyle yavaşlıyor",  # User
     "revert-notification": "Hızı normale döndürülüyor",
-
     "pause-notification": "{} duraklattı ({})",  # User, Time - TODO: Change into format "{} paused at {}" in line with English message
     "unpause-notification": "{} devam ettirdi",  # User
     "seek-notification": "{}, {} konumundan {} konumuna atladı",  # User, from time, to time
-
     "current-offset-notification": "Mevcut fark: {} saniye",  # Offset
-
     "media-directory-list-updated-notification": "Syncplay ortam dizinleri güncellendi.",
-
     "room-join-notification": "{} odaya katıldı: '{}'",  # User
     "left-notification": "{} ayrıldı",  # User
     "left-paused-notification": "{} ayrıldı, {} duraklattı",  # User who left, User who paused
     "playing-notification": "{} oynatıyor '{}' ({})",  # User, file, duration
-    "playing-notification/room-addendum":  " odada: '{}'",  # Room
-
+    "playing-notification/room-addendum": " odada: '{}'",  # Room
     "not-all-ready": "Hazır değil: {}",  # Usernames
     "all-users-ready": "Herkes hazır ({} kullanıcı)",  # Number of ready users
     "ready-to-unpause-notification": "Artık hazır olarak ayarlandınız - devam ettirmek için yeniden duraklatmayı kaldırın",
     "set-as-ready-notification": "Artık hazırsınız",
     "set-as-not-ready-notification": "Artık hazır değilsiniz",
     "autoplaying-notification": "{} içinde otomatik oynatılıyor ...",  # Number of seconds until playback will start
-
     "identifying-as-controller-notification": "Oda operatörü '{}' parolası ile tanımlanıyor ...",
     "failed-to-identify-as-controller-notification": "{}, operatörü olarak tanımlanamadı.",
     "authenticated-as-controller-notification": "{}, oda operatörü olarak doğrulandı",
     "created-controlled-room-notification": "Yönetilen oda '{}' '{}' şifresiyle oluşturuldu. Lütfen bu bilgileri ileride başvurmak üzere kaydedin!\n\nYönetilen odalarda, oynatma listesini duraklatabilen, devam ettirebilen, arayabilen ve değiştirebilen tek kişi olan oda operatörleri ile herkes senkronize edilir.\n\nNormal izleyicilerden '{}' odasına katılmalarını istemelisiniz, ancak oda operatörleri kendilerini otomatik olarak doğrulamak için '{}' odasına katılabilir.",  # RoomName, operatorPassword, roomName, roomName:operatorPassword
-
     "other-set-as-ready-notification": "{} was set as ready by {}",  # User set as ready, user who set them as ready # TODO: Translate
-    "other-set-as-not-ready-notification": "{} was set as not ready by {}", # User set as not ready, user who set them as not ready # TODO: Translate
-
+    "other-set-as-not-ready-notification": "{} was set as not ready by {}",  # User set as not ready, user who set them as not ready # TODO: Translate
     "file-different-notification": "Oynadığınız dosya, {} dosyasından farklı görünüyor",  # User
     "file-differences-notification": "Dosyanız aşağıdaki şekil(ler)de farklılık gösterir: {}",  # Differences
     "room-file-differences": "Dosya farklılıkları: {}",  # File differences (filename, size, and/or duration)
@@ -72,25 +59,21 @@ tr = {
     "file-difference-filesize": "boyutu",
     "file-difference-duration": "süresi",
     "alone-in-the-room": "Odada yalnızsın",
-
     "different-filesize-notification": " (dosya boyutları sizinkinden farklı!)",
     "userlist-playing-notification": "{} oynuyor:",  # Username
     "file-played-by-notification": "Dosya: {} şu kullanıcı tarafından oynatılıyor:",  # File
     "no-file-played-notification": "{} dosya oynatmıyor",  # Username
     "notplaying-notification": "Herhangi bir dosya oynatmayan kişiler:",
-    "userlist-room-notification":  "Odada '{}':",  # Room
+    "userlist-room-notification": "Odada '{}':",  # Room
     "userlist-file-notification": "Dosya",
     "controller-userlist-userflag": "Operatör",
     "ready-userlist-userflag": "Hazır",
-
     "update-check-failed-notification": "Syncplay {} 'in güncel olup olmadığı otomatik olarak kontrol edilemedi. Güncellemeleri manuel olarak kontrol etmek için https://syncplay.pl/ adresini ziyaret etmek ister misiniz?",  # Syncplay version
     "syncplay-uptodate-notification": "Syncplay güncel",
     "syncplay-updateavailable-notification": "Syncplay'in yeni bir sürümü mevcut. Sürüm sayfasını ziyaret etmek istiyor musunuz?",
-
     "mplayer-file-required-notification": "MPlayer kullanarak Syncplay, başlatırken dosya sağlamanızı gerektirir",
     "mplayer-file-required-notification/example": "Kullanım örneği: syncplay [options] [url|path/]filename",
     "mplayer2-required": "Syncplay, MPlayer 1.x ile uyumlu değil, lütfen mplayer2 veya mpv kullanın",
-
     "unrecognized-command-notification": "Tanımsız komut",
     "commandlist-notification": "Kullanılabilir komutlar:",
     "commandlist-notification/room": "\tr [name] - odayı değiştirir",
@@ -114,17 +97,13 @@ tr = {
     "commandList-notification/delete": "\tqd [index] - verilen girişi oynatma listesinden siler",
     "syncplay-version-notification": "Syncplay sürümü: {}",  # syncplay.version
     "more-info-notification": "Daha fazla bilgiye şu adresten ulaşabilirsiniz: {}",  # projectURL
-
     "gui-data-cleared-notification": "Syncplay, GUI tarafından kullanılan yolu ve pencere durumu verilerini temizledi.",
     "language-changed-msgbox-label": "Syncplay'i çalıştırdığınızda dil değiştirilecek.",
     "promptforupdate-label": "Syncplay'in zaman zaman güncellemeleri otomatik olarak kontrol etmesi uygun mudur?",
-
     "media-player-latency-warning": "Uyarı: Medya yürütücünün yanıt vermesi {} saniye sürdü. Senkronizasyon sorunları yaşıyorsanız, sistem kaynaklarını boşaltmak için uygulamaları kapatın ve bu işe yaramazsa, farklı bir medya oynatıcı deneyin.",  # Seconds to respond
     "mpv-unresponsive-error": "mpv {} saniye boyunca yanıt vermedi, bu nedenle arızalı görünüyor. Lütfen Syncplay'i yeniden başlatın.",  # Seconds to respond
-
     # Client prompts
     "enter-to-exit-prompt": "Çıkmak için enter tuşuna basın\n",
-
     # Client errors
     "missing-arguments-error": "Bazı gerekli argümanlar eksik, bakınız --help",
     "server-timeout-error": "Sunucuyla bağlantı zaman aşımına uğradı",
@@ -137,20 +116,16 @@ tr = {
     "player-path-error": "Oynatıcı yolu doğru ayarlanmadı. Desteklenen oynatıcılar şunlardır: mpv, mpv.net, VLC, MPC-HC, MPC-BE, mplayer2 ve IINA",
     "hostname-empty-error": "Ana bilgisayar adı boş olamaz",
     "empty-error": "{} boş olamaz",  # Configuration
-    "media-player-error": "Medaya oynatıcısı hatası: \"{}\"",  # Error line
+    "media-player-error": 'Medaya oynatıcısı hatası: "{}"',  # Error line
     "unable-import-gui-error": "GUI kitaplıkları içe aktarılamadı. GUI'nin çalışması için PySide'ın doğru sürümünün kurulu olması gerekir. Syncplay'i terminal modunda çalıştırmak istiyorsanız --no-gui komut satırı anahtarıyla çalıştırın. Daha fazla ayrıntı için https://syncplay.pl/guide/ adresine bakın.",
     "unable-import-twisted-error": "Twisted içe aktarılamadı. Lütfen Twisted v16.4.0 veya sonraki sürümünü yükleyin.",
-
     "arguments-missing-error": "Bazı gerekli argümanlar eksik, bakınız --help",
-
     "unable-to-start-client-error": "İstemci başlatılamıyor",
-
     "player-path-config-error": "Oynatıcı yolu doğru ayarlanmadı. Desteklenen oyuncular şunlardır: mpv, mpv.net, VLC, MPC-HC, MPC-BE, mplayer2 ve IINA.",
     "no-file-path-config-error": "Oynatıcınız başlatılmadan önce dosya seçilmelidir",
     "no-hostname-config-error": "Ana bilgisayar adı boş olamaz",
     "invalid-port-config-error": "Bağlantı noktası geçerli olmalıdır",
     "empty-value-config-error": "{} boş olamaz",  # Config option
-
     "not-json-error": "JSON ile kodlanmış bir dize değil\n",
     "hello-arguments-error": "Not enough Hello arguments\n",  # DO NOT TRANSLATE
     "version-mismatch-error": "İstemci ve sunucu sürümleri arasında uyumsuzluk\n",
@@ -158,20 +133,16 @@ tr = {
     "vlc-failed-noscript": "VLC, syncplay.lua arabirim komut dosyasının yüklenmediğini bildirdi. Talimatlar için lütfen https://syncplay.pl/LUA/ adresine bakın.",
     "vlc-failed-versioncheck": "VLC'nin bu sürümü Syncplay tarafından desteklenmemektedir.",
     "vlc-initial-warning": 'VLC, özellikle .mp4 ve .avi dosyaları için Syncplay\'e her zaman doğru konum bilgisi sağlamaz. Hatalı arama ile ilgili sorunlar yaşarsanız, lütfen <a href="https://mpv.io/"> mpv</a> gibi alternatif bir medya oynatıcı deneyin. (veya Windows kullanıcıları için <a href="https://github.com/stax76/mpv.net/">mpv.net</a>).',
-
     "feature-sharedPlaylists": "paylaşılan oynatma listeleri",  # used for not-supported-by-server-error
     "feature-chat": "sohbet",  # used for not-supported-by-server-error
     "feature-readiness": "hazırlık",  # used for not-supported-by-server-error
     "feature-managedRooms": "yönetilen odalar",  # used for not-supported-by-server-error
     "feature-setOthersReadiness": "readiness override",  # used for not-supported-by-server-error # TODO: Translate
-
     "not-supported-by-server-error": "{} özelliği bu sunucu tarafından desteklenmiyor ..",  # feature
     "shared-playlists-not-supported-by-server-error": "Paylaşılan çalma listeleri özelliği sunucu tarafından desteklenmeyebilir. Doğru çalıştığından emin olmak için Syncplay  {}+ çalıştıran bir sunucu gerektirir, ancak sunucu Syncplay {} çalıştırmaktadır.",  # minVersion, serverVersion
     "shared-playlists-disabled-by-server-error": "Paylaşılan çalma listesi özelliği, sunucu yapılandırmasında devre dışı bırakıldı. Bu özelliği kullanmak için farklı bir sunucuya bağlanmanız gerekecektir.",
-
     "invalid-seek-value": "Geçersiz atlama değerie",
     "invalid-offset-value": "Geçersiz zaman konumu değeri",
-
     "switch-file-not-found-error": "'{0}' dosyasına geçilemedi. Syncplay, belirtilen medya dizinlerine bakar.",  # File not found
     "folder-search-timeout-error": "'{}' üzerinden arama yapmak çok uzun sürdüğü için medya dizinlerinde medya araması durduruldu (after having processed the first {} files). Ortam klasörleri listenizde arama yapmak için çok fazla alt klasörün bulunduğu bir klasör seçerseniz bu meydana gelir. Otomatik dosya değiştirmenin tekrar çalışması için lütfen menü çubuğunda Dosya-> Medya Dizinlerini Ayarla'yı seçin ve bu dizini kaldırın veya uygun bir alt klasörle değiştirin. Klasör gerçekten iyi durumdaysa, Dosya-> Medya Dizinlerini Ayarla'yı seçip 'Tamam'a basarak yeniden etkinleştirebilirsiniz.",  # Folder, Files processed - TODO: Update translation (refer back to original English text)
     "folder-search-timeout-warning": "Warning: It has taken {} second(s) to scan {:,} files in the folder '{}'. This will occur if you select a folder with too many sub-folders in your list of media folders to search through or if there are too many files to process.",  # Folder, Files processed. Note: {:,} is {} but with added commas seprators. TODO: Translate
@@ -179,49 +150,40 @@ tr = {
     "added-file-not-in-media-directory-error": "Bilinen bir medya dizini olmayan '{}' içine bir dosya yüklediniz. Menü çubuğunda Dosya-> Medya Dizinlerini Ayarla'yı seçerek bunu bir medya dizini olarak ekleyebilirsiniz.",  # Folder
     "no-media-directories-error": "Hiçbir medya dizini ayarlanmadı. Paylaşılan çalma listesi ve dosya değiştirme özelliklerinin düzgün çalışması için lütfen Dosya-> Ortam Dizinlerini Ayarla'yı seçin ve Syncplay'in medya dosyalarını bulmak için nereye bakması gerektiğini belirtin.",
     "cannot-find-directory-error": "'{}' medya dizini bulunamadı. Medya dizinleri listenizi güncellemek için lütfen menü çubuğundan Dosya-> Medya Dizinlerini Ayarla'yı seçin ve Syncplay'in medya dosyalarını bulmak için nereye bakması gerektiğini belirtin.",
-
     "failed-to-load-server-list-error": "Genel sunucu listesi yüklenemedi. Lütfen tarayıcınızda https://www.syncplay.pl/ adresini ziyaret edin.",
-
     # Client arguments
-    "argument-description": 'Ağ üzerinden birden çok medya oynatıcı örneğinin oynatılmasını senkronize etme çözümü.',
-    "argument-epilog": 'Sağlanan seçenek yoksa _config değerleri kullanılacaktır',
-    "nogui-argument": 'GUI olmadan göster',
-    "host-argument": 'sunucunun adresi',
-    "name-argument": 'istenilen kullanıcı adı',
-    "debug-argument": 'debug modu',
-    "force-gui-prompt-argument": 'yapılandırma isteminin görünmesini sağlayın',
-    "no-store-argument": 'değerleri .syncplay içinde saklamayın',
-    "room-argument": 'varsayılan oda',
-    "password-argument": 'sunucu parolası',
-    "player-path-argument": 'oynatıcınızın çalıştırılabilir yolu',
-    "file-argument": 'oynatmak için dosya',
-    "args-argument": 'oynatıcı seçenekleri, ile başlayan seçenekleri iletmeniz gerekiyorsa - bunların başına tek \'--\' argümanı ekleyin',
-    "clear-gui-data-argument": 'QSettings olarak depolanan yol ve pencere durumu GUI verilerini sıfırlar',
-    "language-argument": 'Syncplay mesajları için dil ({})', # Languages
-
-    "version-argument": 'versiyonunuzu yazdırır',
+    "argument-description": "Ağ üzerinden birden çok medya oynatıcı örneğinin oynatılmasını senkronize etme çözümü.",
+    "argument-epilog": "Sağlanan seçenek yoksa _config değerleri kullanılacaktır",
+    "nogui-argument": "GUI olmadan göster",
+    "host-argument": "sunucunun adresi",
+    "name-argument": "istenilen kullanıcı adı",
+    "debug-argument": "debug modu",
+    "force-gui-prompt-argument": "yapılandırma isteminin görünmesini sağlayın",
+    "no-store-argument": "değerleri .syncplay içinde saklamayın",
+    "room-argument": "varsayılan oda",
+    "password-argument": "sunucu parolası",
+    "player-path-argument": "oynatıcınızın çalıştırılabilir yolu",
+    "file-argument": "oynatmak için dosya",
+    "args-argument": "oynatıcı seçenekleri, ile başlayan seçenekleri iletmeniz gerekiyorsa - bunların başına tek '--' argümanı ekleyin",
+    "clear-gui-data-argument": "QSettings olarak depolanan yol ve pencere durumu GUI verilerini sıfırlar",
+    "language-argument": "Syncplay mesajları için dil ({})",  # Languages
+    "version-argument": "versiyonunuzu yazdırır",
     "version-message": "Syncplay sürümünü kullanıyorsunuz {} ({})",
-
     "load-playlist-from-file-argument": "metin dosyasından oynatma listesi yükler (her satıra bir giriş)",
-
-
     # Client labels
     "config-window-title": "Syncplay yapılandırması",
-
     "connection-group-title": "Bağlantı ayarları",
     "host-label": "Sunucu adresi: ",
-    "name-label":  "Kullanıcı adı (isteğe bağlı):",
-    "password-label":  "Sunucu şifresi (varsa):",
+    "name-label": "Kullanıcı adı (isteğe bağlı):",
+    "password-label": "Sunucu şifresi (varsa):",
     "room-label": "Varsayılan oda: ",
     "roomlist-msgbox-label": "Oda listesini düzenleyin (her satıra bir tane)",
-
     "media-setting-title": "Medya oynatıcı ayarları",
     "executable-path-label": "Medya oynatıcı dosya yolu:",
     "media-path-label": "Video dosya yolu (isteğe bağlı):",
     "player-arguments-label": "Oynatıcı argümanları (varsa):",
     "browse-label": "Araştır",
     "update-server-list-label": "Listeyi güncelle",
-
     "more-title": "Daha fazla ayar göster",
     "never-rewind-value": "Asla",
     "seconds-suffix": " secs",
@@ -242,7 +204,6 @@ tr = {
     "readyatstart-label": "Beni varsayılan olarak 'izlemeye hazır' olarak ayarla",
     "forceguiprompt-label": "Syncplay yapılandırma penceresini her zaman gösterme",  # (Inverted)
     "showosd-label": "OSD Mesajlarını Etkinleştir",
-
     "showosdwarnings-label": "Uyarıları dahil edin (ör. Dosyalar farklı olduğunda, kullanıcılar hazır olmadığında)",
     "showsameroomosd-label": "Odanızdaki etkinlikleri dahil edin",
     "shownoncontrollerosd-label": "Operatör olmayanlardan gelen olayları yönetilen odalara dahil et",
@@ -280,7 +241,6 @@ tr = {
     "unpause-ifminusersready-option": "Zaten hazırsa veya diğerleri hazırsa ve min kullanıcılar hazırsa duraklatmayı kaldırın",
     "unpause-always": "Her zaman devam ettir",
     "syncplay-trusteddomains-title": "Güvenilir alanlar (akış hizmetleri ve barındırılan içerik için)",
-
     "chat-title": "Sohbet mesajı girişi",
     "chatinputenabled-label": "Mpv aracılığıyla sohbet girişini etkinleştir",
     "chatdirectinput-label": "Anında sohbet girişine izin ver (sohbet etmek için enter tuşuna basma zorunluluğunu atlayın)",
@@ -297,19 +257,15 @@ tr = {
     "chatoutputposition-label": "Çıkış modu",
     "chat-chatroom-option": "Sohbet odası stili",
     "chat-scrolling-option": "Kaydırma stili",
-
     "mpv-key-tab-hint": "Alfabe satırı tuşu kısayollarına erişimi değiştirmek için [TAB].",
     "mpv-key-hint": "Mesaj göndermek için [ENTER]. Sohbet modundan çıkmak için [ESC].",
     "alphakey-mode-warning-first-line": "Geçici olarak eski mpv bağlamalarını a-z tuşlarıyla kullanabilirsiniz.",
     "alphakey-mode-warning-second-line": "Syncplay sohbet moduna dönmek için [TAB] tuşuna basın.",
-
     "help-label": "Yardım",
     "reset-label": "Varsayılanları geri yükle",
     "run-label": "Syncplay'i çalıştırın",
     "storeandrun-label": "Yapılandırmayı depolayın ve Syncplay'i çalıştırın",
-
-    "contact-label": "E-posta <a href=\"mailto:dev@syncplay.pl\"><nobr>dev@syncplay.pl</nobr></a> göndermekten çekinmeyin, GitHub üzerinden <a href=\"https://github.com/Syncplay/syncplay/issues\"><nobr>sorun bildirebilir</nobr></a> / <a href=\"https://github.com/Syncplay/syncplay/discussions\"><nobr>start a discussion</nobr></a> to make a suggestion or ask a question via GitHub, Facebook üzerinden <a href=\"https://www.facebook.com/SyncplaySoftware\"><nobr>bizi beğenebilir</nobr></a>, Twitter üzerinden <a href=\"https://twitter.com/Syncplay/\"><nobr>bizi takip edebilir</nobr></a>, veya <a href=\"https://syncplay.pl/\"><nobr>https://syncplay.pl/</nobr></a> adresinden sayfamızı ziyaret edebilirsiniz. Hassas bilgileri göndermek için Syncplay kullanmayın.", # TODO: Update translation
-
+    "contact-label": 'E-posta <a href="mailto:dev@syncplay.pl"><nobr>dev@syncplay.pl</nobr></a> göndermekten çekinmeyin, GitHub üzerinden <a href="https://github.com/Syncplay/syncplay/issues"><nobr>sorun bildirebilir</nobr></a> / <a href="https://github.com/Syncplay/syncplay/discussions"><nobr>start a discussion</nobr></a> to make a suggestion or ask a question via GitHub, Facebook üzerinden <a href="https://www.facebook.com/SyncplaySoftware"><nobr>bizi beğenebilir</nobr></a>, Twitter üzerinden <a href="https://twitter.com/Syncplay/"><nobr>bizi takip edebilir</nobr></a>, veya <a href="https://syncplay.pl/"><nobr>https://syncplay.pl/</nobr></a> adresinden sayfamızı ziyaret edebilirsiniz. Hassas bilgileri göndermek için Syncplay kullanmayın.',  # TODO: Update translation
     "joinroom-label": "Odaya katıl",
     "joinroom-menu-label": "{} odasına katıl",
     "seektime-menu-label": "Zamana atla",
@@ -321,20 +277,15 @@ tr = {
     "autoplay-guipushbuttonlabel": "Her şey hazır olduğunda oynat",
     "autoplay-minimum-label": "Asgari kullanıcı:",
     "hideemptyrooms-menu-label": "Boş kalıcı odaları gizle",
-
     "sendmessage-label": "Gönder",
-
     "ready-guipushbuttonlabel": "İzlemeye hazırım!",
-
     "roomuser-heading-label": "Oda / Kullanıcı",
     "size-heading-label": "Boyut",
     "duration-heading-label": "Uzunluk",
     "filename-heading-label": "Dosya Adı",
     "notifications-heading-label": "Bildirimler",
     "userlist-heading-label": "Kimin ne oynadığını listesi",
-
     "browseformedia-label": "Medya dosyalarına göz atın",
-
     "file-menu-label": "&Dosya",  # & precedes shortcut key
     "openmedia-menu-label": "Medya d&osyasını aç",
     "openstreamurl-menu-label": "Medya akışı &URL'sini aç",
@@ -349,33 +300,27 @@ tr = {
     "identifyascontroller-menu-label": "&Oda operatörü olarak tanımlayın",
     "settrusteddomains-menu-label": "Güvenilir &domain ayarlayın",
     "addtrusteddomain-menu-label": "{} Alanını güvenilen alan olarak ekleyin",  # Domain
-
     "edit-menu-label": "Düzenl&e",
     "cut-menu-label": "Ke&s",
     "copy-menu-label": "&Kopyala",
     "paste-menu-label": "&Yapıştır",
     "selectall-menu-label": "&Tümünü Seç",
-
     "playback-menu-label": "&Oynatma",
-
     "help-menu-label": "&Yardım",
     "userguide-menu-label": "&Kullanım kılavuzunu aç",
     "update-menu-label": "&Güncellemeleri kontrol ediniz",
-
     "startTLS-initiated": "Güvenli bağlantı kurulmaya çalışılıyor",
     "startTLS-secure-connection-ok": "Güvenli bağlantı kuruldu ({})",
     "startTLS-server-certificate-invalid": 'Güvenli bağlantı kurulamadı. Sunucu geçersiz bir güvenlik sertifikası kullanıyor. Bu iletişim üçüncü bir şahıs tarafından engellenebilir. Daha fazla ayrıntı ve sorun giderme için <a href="https://syncplay.pl/trouble"> buraya </a> bakın.',
     "startTLS-server-certificate-invalid-DNS-ID": "Syncplay, ana bilgisayar adı için geçerli olmayan bir sertifika kullandığından bu sunucuya güvenmiyor.",
     "startTLS-not-supported-client": "Bu istemci TLS'yi desteklemiyor",
     "startTLS-not-supported-server": "Bu sunucu TLS'yi desteklemiyor",
-
     # TLS certificate dialog
     "tls-information-title": "Sertifika Ayrıntıları",
     "tls-dialog-status-label": "<strong> Syncplay, {} ile şifrelenmiş bir bağlantı kullanıyor. </strong>",
     "tls-dialog-desc-label": "Dijital sertifika yapılam şifreleme, <br>bu sunucuya {} veri gönderirken ve alırken bilgileri gizli tutar.",
     "tls-dialog-connection-label": "Transport Layer Security (TLS), sürüm {} ile şifrelenen şifre<br/>paketi: {}.",
     "tls-dialog-certificate-label": "{} Tarafından verilen sertifika {} tarihine kadar geçerlidir.",
-
     # About dialog
     "about-menu-label": "&Syncplay hakkında",
     "about-dialog-title": "Syncplay hakkında",
@@ -383,43 +328,30 @@ tr = {
     "about-dialog-license-text": "Apache Lisansı altında&nbsp;Lisanslanmıştır,&nbsp;Sürüm 2.0",
     "about-dialog-license-button": "Lisans",
     "about-dialog-dependencies": "Bağımlılıklar",
-
     "setoffset-msgbox-label": "Zaman konumunu ayarla",
     "offsetinfo-msgbox-label": "Zaman Konumu (Kullanım talimatları için https://syncplay.pl/guide/ adresine bakın):",
-
     "promptforstreamurl-msgbox-label": "Medya akışı URL'sini aç",
     "promptforstreamurlinfo-msgbox-label": "Akış URL'si",
-
     "addfolder-label": "Klasör ekle",
-
     "adduris-msgbox-label": "Oynatma listesine URL ekleyin (her satıra bir tane)",
     "editplaylist-msgbox-label": "Oynatma listesi ayarlayın (satır başına bir)",
     "trusteddomains-msgbox-label": "Etki alanları otomatik olarak geçiş yapmakta sorun yoktur (her satırda bir)",
-
     "createcontrolledroom-msgbox-label": "Yönetilen oda oluştur",
     "controlledroominfo-msgbox-label": "Yönetilen odanın adını girin\r\n(kullanım talimatları için https://syncplay.pl/guide/ adresine bakın):",
-
     "identifyascontroller-msgbox-label": "Oda operatörü olarak tanımlayın",
     "identifyinfo-msgbox-label": "Bu oda için operatör şifresini girin\r\n(kullanım talimatları için https://syncplay.pl/guide/ adresine bakın):",
-
     "public-server-msgbox-label": "Bu görüntüleme oturumu için genel sunucuyu seçin",
-
     "megabyte-suffix": " MB",
-
     # Tooltips
-
     "host-tooltip": "Bağlanılacak ana bilgisayar adı veya IP, isteğe bağlı olarak bağlantı noktası dahil (ör. Syncplay.pl:8999). Yalnızca aynı sunucu/bağlantı noktasındaki kişilerle senkronize edilir.",
     "name-tooltip": "Takma adınız tarafından tanınacaksınız. Kayıt yok, bu nedenle daha sonra kolayca değiştirebilirsiniz. Hiçbiri belirtilmediyse rastgele ad oluşturuldu.",
     "password-tooltip": "Parolalar yalnızca özel sunuculara bağlanmak için gereklidir.",
     "room-tooltip": "Bağlantı kurulduğunda katılabileceğiniz oda neredeyse her şey olabilir, ancak yalnızca aynı odadaki kişilerle senkronize olacaksınız.",
-
     "edit-rooms-tooltip": "Oda listesini düzenleyin.",
-
     "executable-path-tooltip": "Seçtiğiniz desteklenen medya oynatıcının konumu (mpv, mpv.net, VLC, MPC-HC / BE, mplayer2 veya IINA).",
     "media-path-tooltip": "Açılacak videonun veya akışın konumu. Mplayer2 için gerekli.",
     "player-arguments-tooltip": "Bu medya oynatıcıya iletilecek ek komut satırı argümanları / anahtarları.",
     "mediasearcdirectories-arguments-tooltip": "Syncplay'in medya dosyalarını arayacağı dizinler, ör. geçmek için tıklama özelliğini kullandığınızda. Syncplay, alt klasörler arasında yinelemeli olarak bakacaktır.",
-
     "more-tooltip": "Daha az kullanılan ayarları görüntüleyin.",
     "filename-privacy-tooltip": "Oynatılmakta olan dosya adını sunucuya göndermek için gizlilik modu.",
     "filesize-privacy-tooltip": "Oynatılmakta olan dosyanın boyutunu sunucuya göndermek için gizlilik modu.",
@@ -449,7 +381,6 @@ tr = {
     "unpause-ifothersready-tooltip": "Hazır olmadığınızda duraklatmayı kaldır'a basarsanız, yalnızca başkaları hazırsa duraklatmaya devam eder.",
     "unpause-ifminusersready-tooltip": "Hazır değilken duraklatmayı kaldır'a basarsanız, yalnızca başkaları hazırsa ve minimum kullanıcı eşiğine ulaşılırsa duraklatmaya devam edilir.",
     "trusteddomains-arguments-tooltip": "Syncplay'in, paylaşılan oynatma listeleri etkinleştirildiğinde otomatik olarak geçiş yapmasının uygun olduğu alanlar.",
-
     "chatinputenabled-tooltip": "MPv'de sohbet girişini etkinleştirin (sohbet için enter'a basın, göndermek için enter'a basın, iptal etmek için çıkış yapın)",
     "chatdirectinput-tooltip": "Mpv'de sohbet giriş moduna geçmek için 'enter' tuşuna basma zorunluluğunu atlayın. Bu özelliği geçici olarak devre dışı bırakmak için mpv'de TAB tuşuna basın.",
     "font-label-tooltip": "Mpv'de sohbet mesajlarını girerken kullanılan yazı tipi. Yalnızca istemci tarafındadır, bu nedenle diğerlerinin gördüklerini etkilemez.",
@@ -465,52 +396,44 @@ tr = {
     "chatoutputmode-tooltip": "Sohbet mesajları nasıl görüntülenir.",
     "chatoutputmode-chatroom-tooltip": "Yeni sohbet satırlarını doğrudan önceki satırın altında görüntüleyin.",
     "chatoutputmode-scrolling-tooltip": "Sohbet metnini sağdan sola kaydırın.",
-
     "help-tooltip": "Syncplay.pl kullanım kılavuzunu açar.",
     "reset-tooltip": "Tüm ayarları varsayılan yapılandırmaya sıfırlayın.",
     "update-server-list-tooltip": "Genel sunucuların listesini güncellemek için syncplay.pl'ye bağlanın.",
-
     "sslconnection-tooltip": "Sunucuya güvenli bir şekilde bağlı. Sertifika detayları için tıklayınız.",
-
     "joinroom-tooltip": "Mevcut odadan çıkın ve belirtilen odaya katılır.",
     "seektime-msgbox-label": "Belirtilen zamana atlayın (saniye / dakika:saniye). Göreceli atlama için +/- kullanın.",
     "ready-tooltip": "İzlemeye hazır olup olmadığınızı gösterir.",
     "autoplay-tooltip": "Hazır olma göstergesine sahip tüm kullanıcılar hazır olduğunda ve minimum kullanıcı eşiğine ulaşıldığında otomatik oynatın.",
     "switch-to-file-tooltip": "Çift tıklama ile şuna geç {}",  # Filename
     "sendmessage-tooltip": "Odaya mesaj gönder",
-
     # In-userlist notes (GUI)
     "differentsize-note": "Farklı boyut!",
     "differentsizeandduration-note": "Farklı boyut ve süre!",
     "differentduration-note": "Farklı süre!",
     "nofile-note": "(Oynatılan dosya yok)",
-
     # Server messages to client
     "new-syncplay-available-motd-message": "Syncplay {} kullanıyorsunuz ancak daha yeni bir sürüm https://syncplay.pl adresinde mevcut",  # ClientVersion
     "persistent-rooms-notice": "DİKKAT: Bu sunucu kalıcı odalar kullanır; bu, oynatma oturumları arasında oynatma listesi bilgilerinin saklandığı anlamına gelir. Bilgilerin kaydedilmediği bir oda oluşturmak istiyorsanız oda adının sonuna -temp koyun.",
     "ready-chat-message": "I have set {} as ready.",  # User # TODO: Translate
     "not-ready-chat-message": "I have set {} as not ready.",  # User # TODO: Translate
-
     # Server notifications
     "welcome-server-notification": "Syncplay sunucusuna hoş geldiniz, ver. {0}",  # version
     "client-connected-room-server-notification": "{0}({2}) odaya bağlandı '{1}'",  # username, host, room
     "client-left-server-notification": "{0} sunucudan ayrıldı",  # name
     "no-salt-notification": "LÜTFEN DİKKAT: Bu sunucu örneği tarafından oluşturulan oda operatörü şifrelerinin sunucu yeniden başlatıldığında da çalışmasına izin vermek için, lütfen gelecekte Syncplay sunucusunu çalıştırırken aşağıdaki komut satırı bağımsız değişkenini ekleyin: --salt {}",  # Salt
-
-
     # Server arguments
-    "server-argument-description": 'Ağ üzerinden birden çok medya oynatıcı örneğinin oynatılmasını senkronize etme çözümü. Sunucu örneği',
-    "server-argument-epilog": 'Sağlanan seçenek yoksa _config değerleri kullanılacaktır',
-    "server-port-argument": 'sunucu TCP bağlantı noktası',
-    "server-password-argument": 'sunucu parolası',
-    "server-isolate-room-argument": 'odalar izole edilmeli mi?',
+    "server-argument-description": "Ağ üzerinden birden çok medya oynatıcı örneğinin oynatılmasını senkronize etme çözümü. Sunucu örneği",
+    "server-argument-epilog": "Sağlanan seçenek yoksa _config değerleri kullanılacaktır",
+    "server-port-argument": "sunucu TCP bağlantı noktası",
+    "server-password-argument": "sunucu parolası",
+    "server-isolate-room-argument": "odalar izole edilmeli mi?",
     "server-salt-argument": "yönetilen oda şifreleri oluşturmak için kullanılan rastgele dize",
     "server-disable-ready-argument": "hazır olma özelliğini devre dışı bırak",
     "server-motd-argument": "motd alınacak dosyanın yolu",
     "server-rooms-argument": "kalıcı oda verilerini depolamak için kullanılacak ve/veya oluşturulacak veritabanı dosyasının yolu. Odaların gözlemciler olmadan ve yeniden başlatmalar yoluyla varlığını sürdürmesini sağlar",
     "server-permanent-rooms-argument": "oda boş olsa bile listelenecek kalıcı odaları listeleyen dosyanın yolu (satır başına bir odayı listeleyen bir metin dosyası biçiminde) - kalıcı odaların etkinleştirilmesini gerektirir",
     "server-chat-argument": "Sohbet devre dışı bırakılmalı mı?",
-    "server-chat-maxchars-argument": "Bir sohbet mesajındaki maksimum karakter sayısı (varsayılan: {})", # Default number of characters
+    "server-chat-maxchars-argument": "Bir sohbet mesajındaki maksimum karakter sayısı (varsayılan: {})",  # Default number of characters
     "server-maxusernamelength-argument": "Bir kullanıcı adındaki maksimum karakter sayısı (varsayılan {})",
     "server-stats-db-file-argument": "SQLite db dosyasını kullanarak sunucu istatistiklerini etkinleştirin",
     "server-startTLS-argument": "Dosya yolundaki sertifika dosyalarını kullanarak TLS bağlantılarını etkinleştirin",
@@ -520,7 +443,6 @@ tr = {
     "server-listen-only-on-ipv6": "Listen only on IPv6 when starting the server.",
     "server-interface-ipv4": "The IP address to bind to for IPv4. Leaving it empty defaults to using all.",
     "server-interface-ipv6": "The IP address to bind to for IPv6. Leaving it empty defaults to using all.",
-
     # Server errors
     "unknown-command-server-error": "Bilinmeyen komut {}",  # message
     "not-json-server-error": "JSON ile kodlanmış bir dize değil {}",  # message
@@ -530,9 +452,8 @@ tr = {
     "password-required-server-error": "Parola gerekli",
     "wrong-password-server-error": "Yanlış parola sağlandı",
     "hello-server-error": "Not enough Hello arguments",  # DO NOT TRANSLATE
-
     # Playlists
-    "playlist-selection-changed-notification":  "{} oynatma listesi seçimini değiştirdi",  # Username
+    "playlist-selection-changed-notification": "{} oynatma listesi seçimini değiştirdi",  # Username
     "playlist-contents-changed-notification": "{} oynatma listesini güncelledi",  # Username
     "cannot-find-file-for-playlist-switch-error": "Çalma listesi anahtarı için medya dizinlerinde {} dosyası bulunamadı!",  # Filename
     "cannot-add-duplicate-error": "Yinelemelere izin verilmediğinden oynatma listesine '{}' için ikinci giriş eklenemedi.",  # Filename
@@ -545,7 +466,6 @@ tr = {
     "addfilestoplaylist-menu-label": "Oynatma listesinin altına dosya(lar) ekle",
     "addurlstoplaylist-menu-label": "Oynatma listesinin altına URL('ler) ekle",
     "editplaylist-menu-label": "Oynatma listesini düzenle",
-
     "open-containing-folder": "Bu dosyayı içeren klasörü aç",
     "addyourfiletoplaylist-menu-label": "Dosyanızı oynatma listesine ekleyin",
     "addotherusersfiletoplaylist-menu-label": "{} kişisinin dosyasını oynatma listesine ekle",  # [Username]
@@ -553,16 +473,12 @@ tr = {
     "addotherusersstreamstoplaylist-menu-label": "Oynatma listesine {} kişisinin akışını ekleyin",  # [Username]
     "openusersstream-menu-label": "{} kişisinin akışını açın",  # [username]'s
     "openusersfile-menu-label": "{} kişisinin dosyasını açın",  # [username]'s
-
     "setasready-menu-label": "Set {} as ready",  # [Username] # TODO: Translate
     "setasnotready-menu-label": "Set {} as not ready",  # [Username] # TODO: Translate
-
     "playlist-instruction-item-message": "Dosyayı paylaşılan çalma listesine eklemek için buraya sürükleyin.",
     "sharedplaylistenabled-tooltip": "Oda operatörleri, herkesin aynı şeyi izlemesini kolaylaştırmak için senkronize edilmiş bir çalma listesine dosya ekleyebilir. 'Misc' altında ortam dizinlerini yapılandırın.",
-
     "playlist-empty-error": "Oynatma listesi şu anda boş.",
     "playlist-invalid-index-error": "Geçersiz oynatma listesi dizini",
-
     # Watched file functionality
     # TODO: Please double-check these translations and remove this message if they are fine
     "files-label": "Dosyalar",  # TODO: Double-check this translation in the live UI alongside adjacent tab labels.
@@ -605,5 +521,5 @@ tr = {
     "watched-ago-hours": "{} saat önce",
     "watched-ago-days": "{} gün önce",
     "playlist-skip-warning-tooltip": "Uyarı: Bu, izlenmemiş dosya {} öğesini atlıyor gibi görünüyor.",  # missing file number
-    "playlist-out-of-order-warning-tooltip": "Uyarı: Dosya {} dosya {} sonrasında sırasız görünüyor. Bunun yerine dosya {} bekleniyordu."  # actual file number, previous file number, expected file number
+    "playlist-out-of-order-warning-tooltip": "Uyarı: Dosya {} dosya {} sonrasında sırasız görünüyor. Bunun yerine dosya {} bekleniyordu.",  # actual file number, previous file number, expected file number
 }

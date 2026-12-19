@@ -105,7 +105,12 @@ class TestSyncClientAndServerProtocols:
         server_transport = StringTransport()
         server_proto.makeConnection(server_transport)
 
-        client_state = {"username": "alice", "room": "cinema", "connected": False, "server_ver": None}
+        client_state = {
+            "username": "alice",
+            "room": "cinema",
+            "connected": False,
+            "server_ver": None,
+        }
 
         class DummyClient:
             _clientSupportsTLS = False
@@ -143,7 +148,12 @@ class TestSyncClientAndServerProtocols:
                 client_state["room"] = r
 
             def getFeatures(self):
-                return {"sharedPlaylists": True, "chat": True, "readiness": True, "managedRooms": True}
+                return {
+                    "sharedPlaylists": True,
+                    "chat": True,
+                    "readiness": True,
+                    "managedRooms": True,
+                }
 
             def connected(self):
                 client_state["connected"] = True
@@ -203,7 +213,9 @@ class TestSyncClientAndServerProtocols:
         transport = StringTransport()
         server_proto.makeConnection(transport)
 
-        server_proto.lineReceived(json.dumps({"TLS": {"startTLS": "send"}}).encode("utf-8"))
+        server_proto.lineReceived(
+            json.dumps({"TLS": {"startTLS": "send"}}).encode("utf-8")
+        )
         assert _decode_sent_lines(transport) == [{"TLS": {"startTLS": "false"}}]
 
     def test_client_handle_state_and_ignoring_on_the_fly(self, fake_ui):
@@ -241,11 +253,18 @@ class TestSyncClientAndServerProtocols:
         transport.clear()
 
         # Server sends forced update (serverIgnoringOnTheFly = 1)
-        proto.handleState({
-            "ignoringOnTheFly": {"server": 1},
-            "playstate": {"position": 25.0, "paused": False, "doSeek": True, "setBy": "bob"},
-            "ping": {"latencyCalculation": 1.0},
-        })
+        proto.handleState(
+            {
+                "ignoringOnTheFly": {"server": 1},
+                "playstate": {
+                    "position": 25.0,
+                    "paused": False,
+                    "doSeek": True,
+                    "setBy": "bob",
+                },
+                "ping": {"latencyCalculation": 1.0},
+            }
+        )
         assert updates == [(25.0, False, True, "bob")]
         sent = _decode_sent_lines(transport)
         assert sent[0]["State"]["ignoringOnTheFly"]["server"] == 1

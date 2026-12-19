@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SyncplayWin.Views.ChatPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:SyncplayWin.Core.Models">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Empty State -->
+        <StackPanel x:Name="EmptyStatePanel"
+                    Grid.Row="0"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="10">
+            <FontIcon Glyph="&#xE8BD;" FontSize="40" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock Text="No Messages Yet" Style="{StaticResource SubtitleTextBlockStyle}" HorizontalAlignment="Center" />
+            <TextBlock Text="Send a message or join a room to start chatting."
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       HorizontalAlignment="Center" />
+        </StackPanel>
+
+        <!-- Messages List -->
+        <ListView x:Name="MessagesListView"
+                  Grid.Row="0"
+                  SelectionMode="None"
+                  Padding="20,8"
+                  Visibility="Collapsed">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="MinHeight" Value="24" />
+                    <Setter Property="Padding" Value="0,3" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="models:SyncplayMessageItem">
+                    <TextBlock Text="{x:Bind Text}"
+                               TextWrapping="Wrap"
+                               IsTextSelectionEnabled="True"
+                               FontSize="13" />
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <!-- Composer Bar -->
+        <Grid Grid.Row="1" Padding="20,8,20,16" ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBox x:Name="ChatInputBox"
+                     Grid.Column="0"
+                     PlaceholderText="Send a message…"
+                     CornerRadius="18"
+                     Padding="14,8"
+                     KeyDown="ChatInputBox_KeyDown"
+                     TextChanged="ChatInputBox_TextChanged" />
+
+            <Button x:Name="SendButton"
+                    Grid.Column="1"
+                    Width="36" Height="36"
+                    CornerRadius="18"
+                    Padding="0"
+                    Style="{StaticResource AccentButtonStyle}"
+                    IsEnabled="False"
+                    Click="SendButton_Click"
+                    ToolTipService.ToolTip="Send message">
+                <FontIcon Glyph="&#xE74A;" FontSize="14" />
+            </Button>
+        </Grid>
+    </Grid>
+</Page>

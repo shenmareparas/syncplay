@@ -119,7 +119,9 @@ class TestConfigurationGetter:
         media_file = show_dir / "ep01.mkv"
         media_file.write_bytes(b"video")
         rel_cfg = show_dir / ".syncplay"
-        rel_cfg.write_text("[client_settings]\nroom = relative-room\n", encoding="utf-8")
+        rel_cfg.write_text(
+            "[client_settings]\nroom = relative-room\n", encoding="utf-8"
+        )
 
         player_bin = tmp_path / "mpv"
         player_bin.write_text("#!/bin/sh\n", encoding="utf-8")

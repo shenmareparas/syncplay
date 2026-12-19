@@ -69,8 +69,12 @@ Syncplay (version `1.7.7`, milestone `Yoitsu`, release `120`) is a Python client
 - `syncplay/ui/ConfigurationGetter.py`: CLI argument parsing, `.syncplay` / `syncplay.ini` config loading/saving, relative config loading, `qt5reactor.install()`, `appnope.nope()` on macOS, and direct-to-`MainWindow` launch on macOS when `host` and `playerPath` are already configured.
 - `syncplay/ui/GuiConfiguration.py`: `ConfigDialog` for host/port/username/room/player/privacy/watched settings, using SF Symbol sidebar icons and macOS-aligned footer buttons on macOS.
 - `syncplay/ui/gui.py`: `MainWindow` (with unified macOS toolbar and `Cmd+,` Settings action), `ConsoleInGUI`, `AboutDialog`, `CertificateDialog`, `UserlistItemDelegate`.
-- `syncplay/ui/json_bridge.py`: Headless stdio JSON-RPC UI bridge (`JsonBridgeUI`, enabled via `SYNCPLAY_JSON_BRIDGE=1`) for native frontends.
+- `syncplay/ui/json_bridge.py`: Headless stdio JSON-RPC UI bridge (`JsonBridgeUI`, enabled via `SYNCPLAY_JSON_BRIDGE=1`) for native frontends. Implements the full `UiManager` contract with UTF-8 pipe handling, `showUserList` dict serialization, `syncplay.players.getAvailablePlayers()` discovery (filtering `IinaPlayer` off macOS), `save_config`/`reconnect`, and `connection_state` events.
 - `macos/SyncplayMac/`: Native SwiftUI macOS frontend (`SyncplayMacApp`, `MainWindowView`, `SettingsView`, `AuxiliaryViews`, `SyncplayBridge`) built with SwiftPM (`swift build -c release`, `swift test`) and packaged into `dist/Syncplay.app`.
+- `windows/SyncplayWin/`: Native Windows 11 WinUI 3 frontend (.NET 8 + Windows App SDK `1.7.251107005`, `CommunityToolkit.Mvvm`, Mica backdrop, unpackaged with `EnableMsixTooling=true`). Split into:
+  - `src/SyncplayWin.Core/` (`net8.0`): Models, `RepoPathResolver` (auto-detects bundled `core\syncplay-core.exe` or falls back to `syncplayClient.py`), `BridgeEventParser`, `SyncplayBridgeService` (forwards non-JSON stdout/stderr and supports `RestartAsync`), `MainViewModel`, `SettingsViewModel`.
+  - `src/SyncplayWin/` (`net8.0-windows10.0.19041.0`): `App`, `MainWindow`, `ChatPage`, `PlaylistPage`, `RoomsPage`, `SettingsPage` (left-aligned `MaxWidth="480"` Pivot tabs with live `InfoBar` status updates), `StreamUrlDialog`, `SeekDialog`, `FilePickerHelper`.
+  - `tests/SyncplayWin.Tests/` (`net8.0` xUnit): Unit tests for view models, event parsing, server address parsing, and repo resolution.
 - `syncplay/watched.py`: Client-side watched episode tracking, `EpisodeFilenameParser`, `WatchedManager`, and `WatchedHistoryImportExportHelper`.
 
 ### 6. Localization & Constants
@@ -82,9 +86,11 @@ Syncplay (version `1.7.7`, milestone `Yoitsu`, release `120`) is a Python client
 
 - Linux/BSD install: `GNUmakefile` (`make install`, `install-client`, `install-server`, `SINGLE_USER=true` option; `Makefile` delegates to `gmake`).
 - macOS builds: `macos/SyncplayMac/` (`swift build --package-path macos/SyncplayMac -c release`), packaged into `dist/Syncplay.app`.
-- Automated Tests (`tests/`, `pytest.ini`, `requirements_dev.txt`):
-  - Headless `pytest` suite covering `utils.py`, `messages.py`, `watched.py`, `ConfigurationGetter.py`, `protocols.py` (Twisted `StringTransport`), `server.py`, `client.py`, and mocked `players/` backends.
-  - Run locally via `uv`: `uv run --with-requirements requirements.txt --with-requirements requirements_dev.txt pytest -v`.
+- Windows native WinUI 3 builds: `windows/SyncplayWin/` (`dotnet publish windows/SyncplayWin/src/SyncplayWin/SyncplayWin.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -o dist/SyncplayWin-Portable`), paired with a PyInstaller `--onedir` frozen backend at `dist/SyncplayWin-Portable/core/syncplay-core.exe` (copy `syncplay/resources` into `core/_internal/resources/` so VLC's `syncplay.lua` resolves when frozen). Packaged as `dist/SyncplayWin-Portable-win-x64.zip`.
+- Automated Tests (`tests/`, `pytest.ini`, `requirements_dev.txt`, `windows/SyncplayWin/tests/`):
+  - Headless `pytest` suite covering `utils.py`, `messages.py`, `watched.py`, `ConfigurationGetter.py`, `protocols.py` (Twisted `StringTransport`), `server.py`, `client.py`, `json_bridge.py`, and mocked `players/` backends.
+  - Run locally via `.venv`: `.\.venv\Scripts\pytest.exe tests/test_json_bridge.py -v` (or `uv run --with-requirements requirements.txt --with-requirements requirements_dev.txt pytest -v`).
+  - .NET unit tests: `dotnet test windows/SyncplayWin/tests/SyncplayWin.Tests/SyncplayWin.Tests.csproj`.
 
 ## Working Conventions & Constraints
 

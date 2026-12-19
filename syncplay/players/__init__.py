@@ -8,18 +8,30 @@ try:
     from syncplay.players.mpc import MPCHCAPIPlayer
 except ImportError:
     from syncplay.players.basePlayer import DummyPlayer
+
     MPCHCAPIPlayer = DummyPlayer
 try:
     from syncplay.players.mpcbe import MpcBePlayer
 except ImportError:
     from syncplay.players.basePlayer import DummyPlayer
+
     MpcBePlayer = DummyPlayer
 try:
     from syncplay.players.iina import IinaPlayer
 except ImportError:
     from syncplay.players.basePlayer import DummyPlayer
+
     IinaPlayer = DummyPlayer
 
 
 def getAvailablePlayers():
-    return [MPCHCAPIPlayer, MpvPlayer, MpvnetPlayer, MementoPlayer, VlcPlayer, MpcBePlayer, MplayerPlayer, IinaPlayer]
+    return [
+        MPCHCAPIPlayer,
+        MpvPlayer,
+        MpvnetPlayer,
+        MementoPlayer,
+        VlcPlayer,
+        MpcBePlayer,
+        MplayerPlayer,
+        IinaPlayer,
+    ]

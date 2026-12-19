@@ -50,7 +50,10 @@ class TestVlcPlayerParsing:
         return player
 
     def test_get_mrl_for_urls_and_local_paths(self):
-        assert VlcPlayer.getMRL(None, "https://example.com/my video.mp4") == "https://example.com/my%20video.mp4"
+        assert (
+            VlcPlayer.getMRL(None, "https://example.com/my video.mp4")
+            == "https://example.com/my%20video.mp4"
+        )
         mrl = VlcPlayer.getMRL(None, "/movies/My Show/ep 01.mkv")
         assert mrl.startswith("file://")
         assert "%20" in mrl
@@ -114,7 +117,9 @@ class TestMpvPlayerParsing:
         player.lineReceived("ANS_filename=episode01.mkv")
         assert player._filename == "episode01.mkv"
 
-    def test_store_position_uses_global_when_file_not_loaded(self, fake_ui, monkeypatch):
+    def test_store_position_uses_global_when_file_not_loaded(
+        self, fake_ui, monkeypatch
+    ):
         monkeypatch.setattr("syncplay.players.mpv.time.time", lambda: 1000.0)
         player = self._make_stub_mpv(fake_ui)
         player.fileLoaded = False
@@ -133,4 +138,4 @@ class TestMplayerPlayerSanitization:
 
         quoted = player._quoteArg(r'C:\media\ep "1".mkv')
         assert quoted.startswith('"') and quoted.endswith('"')
-        assert '\\\\' in quoted
+        assert "\\\\" in quoted
