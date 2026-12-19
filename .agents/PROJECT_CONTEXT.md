@@ -99,4 +99,5 @@ Syncplay (version `1.7.7`, milestone `Yoitsu`, release `120`) is a Python client
 - Keep platform-specific logic behind `syncplay.utils` OS helpers and `constants.getValueForOS()`.
 - Maintain wire protocol backward compatibility using `meetsMinVersion` and server `featureList` flags.
 - When adding or modifying UI/log strings, update `syncplay/messages_en.py` and verify formatting placeholders and `getMissingStrings()`.
-- Note: `.gitignore` ignores `.*` (with exceptions only for `.appveyor.yml` and `.github`), so `.agents/` is untracked unless explicitly force-added.
+- Formatting: Python is formatted with `ruff format` (excluding `syncplay/vendor/`), and C# (`windows/SyncplayWin/SyncplayWin.sln`) is formatted with `dotnet format`.
+- Note: `.agents/` is tracked in this repository; `dist/` and `.venv/` remain untracked/ignored.

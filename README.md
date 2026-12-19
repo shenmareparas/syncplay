@@ -31,7 +31,7 @@ Syncplay synchronizes the playback position and play state of multiple media pla
 - **Shared playlists:** Manage and advance through a shared queue of files.
 - **In-app chat & OSD:** Built-in room chat and on-screen notifications inside your media player.
 - **Self-hostable server:** Connect to public Syncplay servers or run your own (`syncplayServer.py`).
-- **Cross-platform:** Supports Windows, macOS, and Linux, including a native Swift macOS client in `macos/SyncplayMac`.
+- **Cross-platform:** Supports Windows, macOS, and Linux, including native frontends for macOS (`macos/SyncplayMac`, SwiftUI) and Windows 11 (`windows/SyncplayWin`, WinUI 3).
 
 ## Supported Media Players
 
@@ -63,6 +63,30 @@ A native SwiftUI macOS client is available in `macos/SyncplayMac` (requires macO
 
 ```bash
 swift build --package-path macos/SyncplayMac -c release
+```
+
+### Native Windows 11 Client (WinUI 3)
+
+A native Windows 11 WinUI 3 client is available in `windows/SyncplayWin` (requires .NET 8 SDK and Windows 10/11 x64/ARM64):
+
+```powershell
+# Run core unit tests
+dotnet test windows/SyncplayWin/tests/SyncplayWin.Tests/SyncplayWin.Tests.csproj
+
+# Build the WinUI 3 app
+dotnet build windows/SyncplayWin/src/SyncplayWin/SyncplayWin.csproj -c Debug -p:Platform=x64
+```
+
+## Building Portable Bundle (Windows)
+
+Publish a self-contained unpackaged WinUI 3 folder and bundle a frozen Syncplay core (`syncplay-core.exe`) built with PyInstaller:
+
+```powershell
+# Publish self-contained WinUI 3 app
+dotnet publish windows/SyncplayWin/src/SyncplayWin/SyncplayWin.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -o dist/SyncplayWin-Portable
+
+# Freeze Python backend into core/syncplay-core.exe (copy syncplay/resources to core/_internal/resources for VLC Lua support)
+.\.venv\Scripts\pyinstaller.exe --noconfirm --onedir --console --name syncplay-core --distpath dist/SyncplayWin-Portable/core syncplayClient.py
 ```
 
 ## Building `.app` Bundles (macOS)
