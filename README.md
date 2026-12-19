@@ -102,10 +102,3 @@ dotnet publish windows/SyncplayWin/src/SyncplayWin/SyncplayWin.csproj -c Release
 ## License
 
 This project, the Syncplay released binaries, and all files included in this repository (unless stated otherwise in the file header) are licensed under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.html). See [LICENSE](LICENSE) for details and [third-party-notices.txt](syncplay/resources/third-party-notices.txt) for third-party attributions.
-
-## Authors
-
-- **Uriziel** — Initial concept and core internals developer
-- **Et0h** — GUI design and current lead developer
-- **Tomasz Kowalczyk (Fluxid)** — Original SyncPlay code ([github.com/fluxid/syncplay](https://github.com/fluxid/syncplay))
-- **Contributors** — See [syncplay.pl/about/development](http://syncplay.pl/about/development/)

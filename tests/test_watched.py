@@ -1,4 +1,5 @@
 import json
+import os
 from types import SimpleNamespace
 
 import pytest
@@ -85,8 +86,8 @@ class TestWatchedHistoryImportExport:
         assert export_path.is_file()
         exported = json.loads(export_path.read_text(encoding="utf-8"))
         assert exported["version"] == 1
-        assert "Show.S01E01.mkv" in exported["watched"]
-        assert "Show.S01E02.mkv" in exported["watched"]
+        assert os.path.normcase("Show.S01E01.mkv") in exported["watched"]
+        assert os.path.normcase("Show.S01E02.mkv") in exported["watched"]
 
     def test_export_requires_path(self, tmp_path):
         helper = WatchedHistoryImportExportHelper({"configDir": str(tmp_path)})
